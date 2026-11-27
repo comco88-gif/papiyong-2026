@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파피용 송년의 밤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 다 같이 TV로 보는 연말 파티 진행판. 밝고 크고, 버튼 하나로 다음 장면.
+IDEA: 토스 앱처럼 깔끔한 리스트·카드 + 크리스마스 카드와 전구 가랜드.
+PICTURE: 첫 화면은 전구가 걸린 소나무색 밴드 아래 타임테이블 리스트. 게임 화면은 문제가 화면 가득.
+COLOUR and TYPE: 소나무 그린 #0f3d2e 바탕 밴드, 눈처럼 흰 카드, 산타 레드 #d63a2f 버튼, 금색 포인트. Noto Sans KR 굵기 대비.
+LAYOUT: 홈은 한 줄씩 누르는 일정 카드, 게임은 위 제목·가운데 무대·아래 조작 버튼과 팀 점수판.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f1ea,#08190f);--card:light-dark(#ffffff,#10281c);--card2:light-dark(#f0ece3,#173527);
+  --ink:light-dark(#18201b,#f3efe4);--sub:light-dark(#69736d,#a6b4aa);--line:light-dark(#e6e0d4,#21402f);
+  --pine:#0f3d2e;--pine2:#165a43;--red:#d63a2f;--red2:#b72d23;--gold:#e8b24a;--snow:#fffdf7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.emo{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+
+/* 상단 밴드 */
+.band{position:relative;background:radial-gradient(120% 140% at 80% 0%,var(--pine2),var(--pine) 60%);color:var(--snow);overflow:hidden}
+.band-in{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 30px;position:relative;z-index:2}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;opacity:.9;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--snow);font-weight:700;font-size:14px}
+.chip:hover{background:rgba(255,255,255,.2)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.08;margin:18px 0 8px;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:0;font-size:clamp(15px,1.6vw,19px);opacity:.88}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero .meta span{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
+.garland{position:absolute;left:0;right:0;top:0;height:70px;z-index:1;pointer-events:none}
+.garland svg{position:absolute;inset:0}
+.garland .bulb{position:absolute;width:10px;height:13px;border-radius:50% 50% 45% 45%;transform:translate(-50%,-2px)}
+.snow{position:absolute;inset:0;z-index:1;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(30px,110vh,0)}}
+@keyframes blink{50%{opacity:.35}}
+.bulb{animation:blink 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.bulb{animation:none}}
+
+/* 홈 일정 리스트 */
+.wrap{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 120px}
+.sec-title{font-size:20px;font-weight:800;margin:6px 4px 12px}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:center;gap:16px;width:100%;text-align:left;background:var(--card);border-radius:22px;padding:18px 20px;transition:transform .12s,background .12s}
+.row:hover{transform:translateY(-1px)}
+.row:active{transform:scale(.99)}
+.row .t{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .t small{display:block;font-size:13px;font-weight:500;color:var(--sub)}
+.row .nm{font-weight:800;font-size:19px}
+.row .ds{color:var(--sub);font-size:15px;margin-top:2px}
+.row .go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:800;color:var(--sub)}
+.row.game{background:linear-gradient(90deg,var(--card),var(--card)) padding-box;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--red) 35%,transparent)}
+.row.game .go{background:var(--red);color:#fff}
+.row.now{box-shadow:inset 0 0 0 3px var(--gold)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);margin-right:6px;vertical-align:2px}
+.pill.g{background:color-mix(in srgb,var(--gold) 25%,transparent);color:light-dark(#8a5d00,var(--gold))}
+.note{color:var(--sub);font-size:14px;margin:14px 6px 0}
+
+/* 공통 화면 */
+.view{min-height:100vh;display:flex;flex-direction:column}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px max(3vw,14px);background:var(--pine);color:var(--snow)}
+.vhead h2{margin:0 auto 0 4px;font-size:clamp(18px,2vw,24px);font-weight:800}
+.vhead .chip{height:38px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(14px,2.4vw,32px);text-align:center;gap:14px;position:relative}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 16px 18px}
+.btn{height:56px;padding:0 24px;border-radius:16px;font-weight:800;font-size:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.pri{background:var(--red);color:#fff;box-shadow:none}
+.btn.pri:hover{background:var(--red2)}
+.btn.grn{background:var(--pine2);color:#fff;box-shadow:none}
+.btn:disabled{opacity:.35;cursor:default}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tab{height:42px;padding:0 16px;border-radius:999px;background:var(--card);font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+.tab.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.lead{font-size:clamp(15px,1.5vw,19px);color:var(--sub);margin:0}
+.card{background:var(--card);border-radius:24px;padding:clamp(18px,2.4vw,30px);text-align:left;width:min(980px,100%)}
+.card h3{margin:0 0 10px;font-size:clamp(20px,2.2vw,28px);font-weight:800}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;font-size:clamp(16px,1.6vw,20px)}
+.steps li::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:12px;background:var(--pine2);color:#fff;display:grid;place-items:center;font-weight:800}
+.big{font-weight:900;line-height:1.2;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.quote{font-size:clamp(26px,4.2vw,58px);max-width:1150px}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--card);font-weight:800;font-size:clamp(14px,1.4vw,18px);box-shadow:inset 0 0 0 1px var(--line)}
+.answer{font-size:clamp(40px,7vw,96px);color:var(--red);animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;width:min(1100px,100%)}
+.tile{aspect-ratio:1;border-radius:18px;background:var(--card);display:grid;place-content:center;gap:2px;font-weight:900;font-size:24px;box-shadow:inset 0 0 0 1px var(--line)}
+.tile small{font-size:12px;font-weight:600;color:var(--sub)}
+.tile.done{opacity:.35}
+.tile:hover{box-shadow:inset 0 0 0 2px var(--red)}
+
+/* 게임2 겹친 그림 */
+.ov{position:relative;width:min(40vh,80vw);aspect-ratio:1;border-radius:32px;background:var(--snow);box-shadow:0 0 0 8px color-mix(in srgb,var(--gold) 60%,transparent);overflow:hidden}
+.ov span,.ov img{position:absolute;inset:0;display:grid;place-items:center;font-size:min(30vh,58vw);line-height:1;opacity:.42;mix-blend-mode:multiply}
+.ov img{width:100%;height:100%;object-fit:contain;padding:6%}
+.ov.gray span,.ov.gray img{filter:grayscale(1) contrast(1.1)}
+.spread{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(1000px,100%)}
+.spread div{background:var(--card);border-radius:22px;padding:14px;display:grid;justify-items:center;gap:6px;animation:pop .35s ease-out both}
+.spread .e{font-size:clamp(60px,10vw,120px);line-height:1.1}
+.spread img{width:100%;aspect-ratio:1;object-fit:contain}
+.spread b{font-size:clamp(18px,2vw,26px)}
+
+/* 게임3 초성 */
+.cho{font-size:clamp(64px,13vw,190px);letter-spacing:.06em;color:var(--pine2)}
+:root[data-theme=dark] .cho{color:#7fd3a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cho{color:#7fd3a8}}
+.buzz{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.buzz button{height:48px;padding:0 18px;border-radius:14px;font-weight:800;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.buzz button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
+
+/* 게임4 주제 */
+.topic{font-size:clamp(36px,6.5vw,96px)}
+.topics{display:grid;gap:14px;width:min(1100px,100%)}
+.lvl{display:grid;gap:8px;text-align:left}
+.lvl h4{margin:0 4px;font-size:16px;color:var(--sub)}
+.lvl .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.lvl .opts button{background:var(--card);border-radius:18px;padding:16px 18px;text-align:left;font-weight:800;font-size:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.lvl .opts button.done{opacity:.4}
+
+/* 타이머 */
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.tnum{font-weight:900;font-variant-numeric:tabular-nums;font-size:clamp(34px,4.5vw,60px);min-width:2.4em;text-align:center}
+.tnum.huge{font-size:clamp(70px,11vw,170px);line-height:1}
+.tnum.low{color:var(--red);animation:blink .5s steps(2) infinite}
+.tbtn{height:46px;padding:0 16px;border-radius:14px;background:var(--card);font-weight:800;box-shadow:inset 0 0 0 1px var(--line)}
+.bar{height:10px;border-radius:99px;background:var(--card2);width:min(700px,90%);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pine2),var(--gold));transition:width 1s linear}
+
+/* 점수판 */
+.score{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.team{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.team .tname{font-size:16px;font-weight:800;white-space:nowrap;width:auto;height:auto;background:none;padding:4px 2px}
+.team .tname:hover{text-decoration:underline}
+.team .pt{font-weight:900;font-size:24px;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.team button{width:40px;height:40px;border-radius:12px;background:var(--card2);font-weight:900;font-size:20px}
+.team button.plus{background:var(--red);color:#fff}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+
+/* 순위 */
+.rank{display:grid;gap:10px;width:min(820px,100%)}
+.rank div{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:16px 20px;font-size:clamp(20px,2.4vw,30px);font-weight:800}
+.rank .no{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--card2)}
+.rank div:first-child{box-shadow:inset 0 0 0 3px var(--gold)}
+.rank div:first-child .no{background:var(--gold);color:#2a1d00}
+
+/* 모달 */
+dialog{border:0;border-radius:24px;padding:24px;background:var(--card);color:var(--ink);width:min(480px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 14px;font-size:22px}
+dialog label{display:grid;gap:4px;margin-bottom:10px;font-weight:700;font-size:14px;color:var(--sub)}
+dialog input{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font:16px "Noto Sans KR",sans-serif}
+.drow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.drow .btn{height:48px;font-size:16px}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.tinputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tinputs label{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:16px;padding:6px 14px}
+.tinputs .dot{width:16px;height:16px}
+.tinputs input{flex:1;height:52px;border:0;background:none;color:var(--ink);font:800 clamp(18px,2vw,24px) "Noto Sans KR",sans-serif;outline:none}
+.reveal{display:grid;gap:12px;width:min(860px,100%)}
+.rv{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:16px;background:var(--card);border-radius:24px;padding:18px 22px;font-size:clamp(22px,2.8vw,36px);font-weight:900}
+.rv .no{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--card2);font-size:.8em}
+.rv.hid{color:var(--sub);background:repeating-linear-gradient(135deg,var(--card),var(--card) 14px,var(--card2) 14px,var(--card2) 28px)}
+.rv.open{animation:flip .55s ease-out}
+.rv.first.open{box-shadow:inset 0 0 0 4px var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.rv.first .no{background:var(--gold);color:#2a1d00}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:drop linear forwards}
+@keyframes drop{to{transform:translate3d(var(--dx),110vh,0) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}.rv.open{animation:none}}
+
+@media (max-width:600px){
+  .row{grid-template-columns:78px minmax(0,1fr) auto;gap:10px;padding:14px}
+  .row .t{font-size:18px}.row .nm{font-size:17px}
+  .btn{height:50px;font-size:16px;padding:0 16px}
+  .score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}
+  .team{padding:4px 4px 4px 8px;gap:4px}.team .pt{font-size:18px}.team button{width:32px;height:32px;font-size:16px}.team .tname{font-size:13px;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
+  .vhead .chip{height:34px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<dialog id="teamDlg">
+  <h3>팀 이름 정하기</h3>
+  <div id="teamForm"></div>
+  <p class="hint">점수는 이 브라우저에 저장돼요. 행사 시작 전에 '점수 초기화'를 눌러 주세요.</p>
+  <div class="drow">
+    <button class="btn" id="resetScore">점수 초기화</button>
+    <button class="btn pri" id="saveTeam">저장</button>
+  </div>
+</dialog>
+
+<script>
+{
+/* ---------- 데이터 ---------- */
+const SCHEDULE=[
+ {id:'entry',s:'19:00',e:'19:30',t:'입장·접수',d:'명찰 배부, 명함 교환'},
+ {id:'dinner',s:'19:30',e:'20:15',t:'식사 & 네트워킹',d:'시작 인사 후 식사, 테이블별 자기소개'},
+ {id:'game1',s:'20:15',e:'20:30',t:'명대사 영화 퀴즈',d:'명대사를 듣고 영화 제목 먼저 외치기',g:1},
+ {id:'game2',s:'20:30',e:'20:45',t:'겹친 그림 맞추기',d:'겹쳐진 그림 속 대상을 팀이 함께 찾기',g:2},
+ {id:'game3',s:'20:45',e:'21:00',t:'초성 & 줄임말 퀴즈',d:'팀 구호 먼저 외친 팀에게 정답 기회',g:3},
+ {id:'game4',s:'21:00',e:'21:15',t:'줄줄이 말해요',d:'주제에 맞는 단어를 팀원 전원이 릴레이로',g:4},
+ {id:'award',s:'21:15',e:'21:30',t:'시상·경품 추첨·단체사진',d:'팀 순위대로 경품 고르기'},
+ {id:'party',s:'21:30',e:'22:45',t:'네트워킹 파티',d:'자유 네트워킹 · 대화 질문 카드'},
+ {id:'end',s:'22:45',e:'23:00',t:'마무리·정리',d:'클로징, 퇴실'}
+];
+
+const MOVIES=[
+ ['1990년대',1993,'만약 이 세상에 지원씨를 사랑하는 사람이 아무도 없게 된다면, 그땐 제가 죽은겁니다','101번째 프러포즈'],
+ ['1990년대',1997,'만나야 될 사람은 반드시 만난다고 들었어요. 전 그걸 믿어요.','접속'],
+ ['1990년대',1997,'나에겐 꿈이 없었다.','비트'],
+ ['1990년대',1997,'큰성 전화 끊지마.. 전화 끊지마... 큰성 그 때 생각나..? 그때 생각나?','초록물고기'],
+ ['1990년대',1998,'내 기억속의 무수한 사진들처럼, 사랑도 언젠가 추억으로 그친다는 것을 난 알고 있었습니다. 하지만 당신만은 추억이 되질 않았습니다.','8월의 크리스마스'],
+ ['1990년대',1998,'당신께서 저한테 니 죄가 뭐냐고 물으신다면, 이 여자를 만나고, 사랑하고, 혼자 남겨두고 떠난다는 것이 가장 큰 죄일 것입니다.','약속'],
+ ['1990년대',1999,'나 다시 돌아갈래!!!!','박하사탕'],
+ ['2000년대',2000,'형이고 뭐고 다 필요없어. 결국 우린 적이야...','공동경비구역 JSA'],
+ ['2000년대',2000,'태희야. 왜 어째서 넌 날 조금도... 기억하지 못하니? 난 이렇게 널 느끼는데, 널 이렇게 알아보는데...','번지 점프를 하다'],
+ ['2000년대',2001,'라면 먹을래요','봄날은 간다'],
+ ['2000년대',2001,'마이 무거따 아이가... 고마해라','친구'],
+ ['2000년대',2003,'밥은 먹고 다니냐?','살인의 추억'],
+ ['2000년대',2003,'“날 쏘고가라. 아니면 내가 널 죽일 수 밖에 없다.” “비겁한 변명입니다!!!!!”','실미도'],
+ ['2000년대',2004,'“이거 마시면 우리 사귀는거다?” “안 마시면?” “볼 일 없는거지 죽을 때 까지”','내 머리 속의 지우개'],
+ ['2000년대',2005,'“저한테 왜 그랬어요? 말해봐요.” “넌 나에게 모욕감을 줬어”','달콤한 인생'],
+ ['2000년대',2005,'너 거기있고 나 여기있지','왕의 남자'],
+ ['2000년대',2005,'너나 잘하세요','친절한 금자씨'],
+ ['2000년대',2006,'나 이대 나온 여자야','타짜'],
+ ['2000년대',2006,'꼭 그렇게 다 가져가야만 속이 후련했냐??','해바라기'],
+ ['2000년대',2008,'야 4885, 너지?','추격자'],
+ ['2000년대',2009,'호의가 계속 되면, 그게 권리인 줄 알아요','마더'],
+ ['2010년대',2010,'금이빨 빼고 모조리 씹어먹어줄게','아저씨'],
+ ['2010년대',2011,'느그 서장 남천동 살제? 내가 인마 느그 서장이랑 인마 어? 어저께도 어? 같이 밥묵고 어? 사우나도 같이 가고 어?','범죄와의 전쟁 : 나쁜놈들 전성시대'],
+ ['2010년대',2012,'이제 좀... 꺼져줄래?','건축학개론'],
+ ['2010년대',2012,'뭐 갈때 가더라도, 담배 한대 정도는 괜찮잖아. 응? 거 죽기 딱 좋은 날씨네','신세계'],
+ ['2010년대',2012,'너희 젊음이 너희 노력으로 얻은 상이 아니듯이, 내 늙음도 내 잘못으로 받은 벌이 아니다.','은교'],
+ ['2010년대',2013,'어찌... 내가 왕이 될 상인가? 어서 말해보게. 내가 왕이 될 상인가말이야','관상'],
+ ['2010년대',2013,'대한민국 헌법 제1조 2항! 대한민국 주권은 국민에게 있고, 모든 권력은 국민으로부터 나온다. 국가란 국민입니다!!!','변호인'],
+ ['2010년대',2014,'아직 신에게는 12척의 배가 남아있사옵니다.','명량'],
+ ['최신작',2015,'우리가 돈이 없지, 가오가 없냐?','베테랑'],
+ ['최신작',2015,'모히또 가서 몰디브나 한잔할까?','내부자들'],
+ ['최신작',2015,'알려줘야지. 우린 계속 싸우고 있다고.','암살'],
+ ['최신작',2016,'뭣이 중헌디! 뭣이 중허냐고!','곡성'],
+ ['최신작',2017,'진실의 방으로','범죄도시'],
+ ['최신작',2017,'탁 치니 억 하고 죽었다','1987'],
+ ['최신작',2019,'지금까지 이런 맛은 없었다. 이것은 갈비인가, 통닭인가.','극한직업'],
+ ['최신작',2019,'아들아, 너는 계획이 다 있구나.','기생충'],
+ ['최신작',2023,'실패하면 반역, 성공하면 혁명 아입니까!','서울의 봄'],
+ ['최신작',2024,'험한 것이 나왔어.','파묘']
+].map(([era,y,q,a],i)=>({era,y,q,a,n:i+1}));
+
+const OVERLAPS=[
+ {t:'몸풀기 · 크리스마스',i:[['🎄','트리'],['🎅','산타'],['⛄','눈사람']]},
+ {t:'몸풀기 · 간식',i:[['🍕','피자'],['🍔','햄버거'],['🍟','감자튀김']]},
+ {t:'오늘의 메뉴',i:[['🍷','와인'],['🍺','맥주'],['🍗','치킨'],['🧀','치즈']]},
+ {t:'사무실 책상 위',i:[['💻','노트북'],['☕','커피'],['📎','클립'],['📱','스마트폰']]},
+ {t:'동물 친구들',i:[['🐶','강아지'],['🐱','고양이'],['🐰','토끼'],['🦊','여우']]},
+ {t:'과일 가게',i:[['🍎','사과'],['🍌','바나나'],['🍇','포도'],['🍓','딸기']]},
+ {t:'탈것',i:[['🚗','자동차'],['✈️','비행기'],['🚲','자전거'],['🚢','배']]},
+ {t:'공놀이',i:[['⚽','축구공'],['🏀','농구공'],['🎾','테니스공'],['🎳','볼링']]},
+ {t:'분식·아시아 음식',i:[['🍜','라면'],['🍣','초밥'],['🍙','주먹밥'],['🥟','만두']]},
+ {t:'밴드 합주',i:[['🎸','기타'],['🎹','건반'],['🎺','트럼펫'],['🥁','드럼']]},
+ {t:'하늘',i:[['🌙','달'],['⭐','별'],['☀️','해'],['🌈','무지개']]},
+ {t:'마지막 · 크리스마스 이브',i:[['🦌','사슴'],['🔔','종'],['🎁','선물'],['❄️','눈송이']]}
+];
+const OV_POS=['translate(-7%,-5%) rotate(-9deg)','translate(6%,4%) rotate(7deg)','translate(-3%,7%) rotate(14deg) scale(.94)','translate(5%,-7%) rotate(-15deg) scale(1.04)'];
+
+const CHO_CATS=[
+ {k:'인사 용어',type:'cho',items:['온보딩','연봉협상','수습기간','역량면접','레퍼런스체크','워라밸','채용공고','성과평가']},
+ {k:'크리스마스·연말',type:'cho',items:['루돌프','산타클로스','크리스마스트리','송년회','징글벨','화이트크리스마스']},
+ {k:'영화 제목',type:'cho',items:['나 홀로 집에','러브 액츄얼리','겨울왕국','기생충','극한직업','서울의 봄','범죄도시','파묘']},
+ {k:'줄임말 뜻 맞히기',type:'abbr',items:[['중꺾마','중요한 건 꺾이지 않는 마음'],['알잘딱깔센','알아서 잘 딱 깔끔하고 센스 있게'],['꾸안꾸','꾸민 듯 안 꾸민 듯'],['저메추','저녁 메뉴 추천'],['스불재','스스로 불러온 재앙'],['내또출','내일 또 출근'],['퇴준생','퇴사 준비생'],['갓생','부지런하고 모범적인 삶 (God + 인생)']]}
+];
+
+const TOPICS=[
+ {lv:'쉬움 · 몸풀기',items:['크리스마스 하면 떠오르는 것','편의점 인기 상품','초록색 과일·채소','겨울 간식']},
+ {lv:'보통',items:['지하철 2호선 역 이름','치킨 프랜차이즈 브랜드','카카오톡에서 자주 쓰는 말','올해 유행한 것']},
+ {lv:'직무 · 어려움',items:['업무할 때 자주 쓰는 단축키','회사에서 쓰는 영어 약어 (ASAP, FYI…)','면접에서 자주 나오는 질문','인사팀이 하는 일']}
+];
+
+const PARTY_Q=['올해 가장 뿌듯했던 업무 순간은?','올해 채용하면서 가장 기억에 남는 지원자 에피소드는?','내년에 꼭 해보고 싶은 HR 프로젝트는?','요즘 가장 많이 쓰는 업무 툴은?','올해 나에게 주고 싶은 상 이름은?','신입 때의 나에게 한마디 한다면?','회사에서 들었던 최고의 칭찬은?','올해 가장 잘 산 물건은?','2027년 나의 키워드 한 단어는?','요즘 퇴근 후 나를 채워주는 것은?'];
+
+const TEAM_COLORS=['#d63a2f','#165a43','#e8b24a','#2f6fd6'];
+const DEFAULT_TEAMS=['1팀','2팀','3팀','4팀'];
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('papi26-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('papi26-'+k,JSON.stringify(v))}catch(e){}}};
+let teams=store.get('teams',DEFAULT_TEAMS.map(n=>({n,p:0})));
+let hide=store.get('hide',false);
+const used=store.get('used',{g1:[],g2:[],g3:[],g4:[]});
+const S={g1:{mode:'grid',era:'전체',i:0,rev:false},g2:{i:0,rev:false,gray:false,custom:null},g3:{c:0,i:0,rev:false,buzz:-1},g4:{mode:'list',topic:'',team:0,sec:20},party:0,rv:0};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saveTeams=()=>store.set('teams',teams);
+const markUsed=(g,k)=>{if(!used[g].includes(k)){used[g].push(k);store.set('used',used)}};
+
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const chosung=s=>[...s].map(ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?CHO[Math.floor((c-0xAC00)/588)]:ch}).join('');
+
+/* ---------- 타이머 ---------- */
+let tm={left:0,total:0,id:null};
+let actx=null;
+function beep(f=880,d=.18){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function stopTimer(){clearInterval(tm.id);tm.id=null}
+function timerHTML(sec,huge){if(!tm.id&&tm.total!==sec){tm.left=sec;tm.total=sec}
+  return `<div class="timer"><div class="tnum ${huge?'huge':''} ${tm.left<=5&&tm.id?'low':''}" id="tnum">${tm.left}</div>
+  <button class="tbtn" data-act="tstart">${tm.id?'일시정지':'시작'}</button><button class="tbtn" data-act="treset">다시</button></div>
+  <div class="bar"><i id="tbar" style="width:${tm.total?tm.left/tm.total*100:100}%"></i></div>`}
+function paintTimer(){const n=$('#tnum'),b=$('#tbar');if(n){n.textContent=tm.left;n.classList.toggle('low',tm.left<=5&&!!tm.id)}if(b)b.style.width=(tm.total?tm.left/tm.total*100:0)+'%';const sb=document.querySelector('[data-act=tstart]');if(sb)sb.textContent=tm.id?'일시정지':(tm.left===0?'끝':'시작')}
+function toggleTimer(){if(tm.id){stopTimer();paintTimer();return}if(tm.left<=0)tm.left=tm.total;beep(660,.1);
+  tm.id=setInterval(()=>{tm.left--;if(tm.left<=3&&tm.left>0)beep(990,.08);if(tm.left<=0){tm.left=0;stopTimer();beep(440,.6)}paintTimer()},1000);paintTimer()}
+function resetTimer(sec){stopTimer();tm.total=sec||tm.total;tm.left=tm.total;paintTimer()}
+
+/* ---------- 공통 조각 ---------- */
+const head=(title,sub)=>`<div class="vhead"><button class="chip" data-go="home">← 일정</button><h2>${title}${sub?` <span style="opacity:.6;font-weight:600;font-size:.8em">${sub}</span>`:''}</h2>
+ <button class="chip" data-act="hide">${hide?'점수 보이기':'점수 가리기'}</button><button class="chip" data-act="teams">팀 이름</button><button class="chip" data-act="fs">전체화면</button></div>`;
+const scoreBar=()=>`<div class="score">${teams.map((t,i)=>`<div class="team"><span class="dot" style="background:${TEAM_COLORS[i]}"></span><button class="tname" data-act="teams" title="팀 이름 바꾸기">${esc(t.n)}</button><button data-act="minus" data-t="${i}" aria-label="${esc(t.n)} 1점 빼기">−</button><span class="pt">${hide?'?':t.p}</span><button class="plus" data-act="plus" data-t="${i}" aria-label="${esc(t.n)} 1점 더하기">+</button></div>`).join('')}</div>`;
+const nowId=()=>{const d=new Date();if(!(d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===4))return'';const m=d.getHours()*60+d.getMinutes();const f=x=>{const[a,b]=x.split(':');return+a*60+ +b};return(SCHEDULE.find(s=>m>=f(s.s)&&m<f(s.e))||{}).id||''};
+
+/* ---------- 화면 ---------- */
+function home(){
+  const bulbs=Array.from({length:28},(_,i)=>{const x=i*(100/27);const y=22+Math.sin(i*.9)*9;const c=['#ff4d3d','#ffd25c','#7fe0a7','#7ab8ff'][i%4];return `<b class="bulb" style="left:${x}%;top:${y}px;background:${c};box-shadow:0 0 12px ${c};animation-delay:${(i%4)*.6}s"></b>`}).join('');
+  const flakes=Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${8+(i%7)}s;animation-delay:-${i%9}s;transform:scale(${.5+(i%4)/4})"></i>`).join('');
+  const now=nowId();
+  return `<div class="band"><div class="garland" aria-hidden="true"><svg viewBox="0 0 1000 60" preserveAspectRatio="none" width="100%" height="60"><path d="M0 22 Q 125 40 250 22 T 500 22 T 750 22 T 1000 22" stroke="rgba(255,255,255,.35)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/></svg>${bulbs}</div><div class="snow" aria-hidden="true">${flakes}</div>
+  <div class="band-in"><div class="topbar"><span class="brand">파피용 · 파인드 피플 채용</span><button class="chip" data-act="hide">${hide?'점수 보이기':'점수 가리기'}</button><button class="chip" data-act="teams">팀 이름</button><button class="chip" data-act="fs">전체화면</button></div>
+  <div class="hero"><h1>2026 파피용 송년의 밤</h1><p>Good people, good talks, good year! 올해도 고생 많으셨습니다.</p>
+  <div class="meta"><span>12월 4일 (금) 19:30</span><span>강남역 인근</span><span>팀 4개 · 게임 4개</span></div></div></div></div>
+  <div class="wrap"><div class="sec-title">오늘의 순서</div><div class="list">
+  ${SCHEDULE.map(s=>`<button class="row ${s.g?'game':''} ${now===s.id?'now':''}" data-go="${s.id}"><div class="t">${s.s}<small>~ ${s.e}</small></div>
+   <div><div class="nm">${s.g?`<span class="pill">게임 ${s.g}</span>`:''}${now===s.id?'<span class="pill g">지금</span>':''}${esc(s.t)}</div><div class="ds">${esc(s.d)}</div></div><span class="go" aria-hidden="true">›</span></button>`).join('')}
+  </div><p class="note">버튼을 누르면 순서별 화면으로 넘어가요. 키보드 ← → 로 문제 이동, 스페이스로 정답 보기, T로 타이머, Esc로 일정으로 돌아와요.</p></div>
+  ${scoreBar()}`;
+}
+
+function info(id){
+  const s=SCHEDULE.find(x=>x.id===id);let body='';
+  if(id==='entry')body=`<div class="card"><h3>오신 걸 환영해요!</h3><ol class="steps"><li>접수대에서 이름을 말하고 명찰을 받아요.</li><li>명찰 뒷면의 팀을 확인하고 해당 테이블에 앉아요.</li><li>테이블에서 명함을 교환하며 가볍게 인사해요.</li></ol></div>
+   <div class="card"><h3>오늘의 팀 이름</h3><p class="lead" style="margin:-4px 0 14px">칸을 눌러 팀 이름을 바로 입력하세요. 입력하는 즉시 점수판에 반영돼요.</p>
+   <div class="tinputs">${teams.map((t,i)=>`<label><span class="dot" style="background:${TEAM_COLORS[i]}"></span><input class="tin" data-t="${i}" value="${esc(t.n)}" maxlength="12" placeholder="${i+1}팀 이름"></label>`).join('')}</div></div>`;
+  if(id==='dinner')body=`<p class="lead">식사하며 테이블별로 돌아가며 자기소개해요</p><div class="card"><h3>자기소개 세 가지</h3><ol class="steps"><li>회사와 하는 일 (한 줄이면 충분해요)</li><li>나의 2026년을 한 단어로 표현하면?</li><li>오늘 모임에서 꼭 이야기 나눠 보고 싶은 주제</li></ol></div>`;
+  if(id==='award'){const sorted=teams.map((t,i)=>({...t,i})).sort((a,b)=>b.p-a.p);
+   sorted.forEach((t,k)=>{t.rank=k&&t.p===sorted[k-1].p?sorted[k-1].rank:k+1});const n=sorted.length;const done=S.rv>=n;
+   body=`<p class="lead">${done?'최종 순위가 모두 공개됐어요! 1등 팀부터 경품을 골라요':'두구두구… 꼴찌부터 한 팀씩 공개합니다'}</p>
+   <div class="reveal">${sorted.map((t,k)=>{const open=S.rv>=n-k;return open
+     ?`<div class="rv open ${t.rank===1?'first':''}"><span class="no">${t.rank}위</span><span><span class="dot" style="display:inline-block;width:16px;height:16px;margin-right:12px;background:${TEAM_COLORS[t.i]}"></span>${esc(t.n)}</span><span>${t.p}점</span></div>`
+     :`<div class="rv hid"><span class="no">${k+1}위</span><span>?</span><span>?</span></div>`}).join('')}</div>
+   <div class="ctrl" style="padding:4px">${done?`<button class="btn" data-act="rvreset">처음부터 다시 공개</button>`:`<button class="btn pri" data-act="rvnext">${n-S.rv}위 공개하기</button>`}</div>
+   ${done?`<div class="card"><h3>시상 순서</h3><ol class="steps"><li>순위가 높은 팀부터 경품을 한 명씩 골라요.</li><li>경품 추첨을 진행해요.</li><li>포토월 앞에서 다 같이 단체사진을 찍어요.</li></ol></div>`:''}`}
+  if(id==='party')body=`<p class="lead">대화가 끊기면 질문 카드를 뽑아 보세요</p><div class="card" style="text-align:center"><p class="big" style="font-size:clamp(28px,4.5vw,60px)">${esc(PARTY_Q[S.party%PARTY_Q.length])}</p></div><button class="btn pri" data-act="partyq">다음 질문 카드</button>`;
+  if(id==='end')body=`<p class="big" style="font-size:clamp(36px,6vw,80px)">올해도 정말 고생 많으셨습니다</p><p class="lead">2027년에도 파피용에서 만나요. 자리를 정리하고 남은 짐은 함께 챙겨 주세요.</p>`;
+  return `<div class="view">${head(esc(s.t),`${s.s} ~ ${s.e}`)}<div class="stage">${body}</div>${id==='award'?'':scoreBar()}</div>`;
+}
+
+const intro=(title,steps,tip)=>`<div class="card"><h3>${title}</h3><ol class="steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${tip?`<p class="lead" style="margin-top:14px">${tip}</p>`:''}</div>`;
+
+function game1(){
+  const g=S.g1;
+  if(g.mode==='grid'){
+    const eras=['전체','1990년대','2000년대','2010년대','최신작'];
+    const list=MOVIES.filter(m=>g.era==='전체'||m.era===g.era);
+    return `<div class="view">${head('게임 1 · 명대사 영화 퀴즈','20:15 ~ 20:30')}<div class="stage">
+     ${intro('진행 방법',['연대와 개봉연도 힌트와 함께 화면의 명대사를 봐요.','영화 제목을 가장 먼저 외친 팀이 정답 기회를 얻어요.','정답 보기로 영화 제목을 확인해요. 성대모사까지 하면 보너스 1점!'],`총 ${MOVIES.length}문항이에요. 15분이면 15~20문제가 적당해요. 숫자를 눌러 원하는 문제부터 시작하세요.`)}
+     <div class="tabs">${eras.map(e=>`<button class="tab ${g.era===e?'on':''}" data-act="era" data-v="${e}">${e==='최신작'?'2015년 이후 최신작':e}</button>`).join('')}</div>
+     <div class="grid">${list.map(m=>`<button class="tile ${used.g1.includes(m.n)?'done':''}" data-act="g1q" data-v="${m.n-1}">Q${String(m.n).padStart(2,'0')}<small>${m.y}</small></button>`).join('')}</div>
+     </div>${scoreBar()}</div>`}
+  const m=MOVIES[g.i];
+  return `<div class="view">${head('게임 1 · 명대사 영화 퀴즈',`Q${String(m.n).padStart(2,'0')} / ${MOVIES.length}`)}<div class="stage">
+   <span class="badge">${m.era==='최신작'?'2015년 이후':m.era} · ${m.y}년 개봉</span>
+   <p class="big quote">“${esc(m.q.replace(/^“|”$/g,''))}”</p>
+   ${g.rev?`<p class="big answer">${esc(m.a)}</p>`:`<p class="lead">이 명대사가 나오는 영화 제목은?</p>`}
+   </div><div class="ctrl"><button class="btn" data-act="g1grid">문제 목록</button><button class="btn" data-act="g1prev" ${g.i===0?'disabled':''}>← 이전</button>
+   <button class="btn pri" data-act="rev">${g.rev?'정답 숨기기':'정답 보기'}</button><button class="btn" data-act="g1next" ${g.i===MOVIES.length-1?'disabled':''}>다음 →</button></div>${scoreBar()}</div>`;
+}
+
+function game2(){
+  const g=S.g2;const r=g.custom?{t:'직접 만든 문제',i:g.custom.map((src,k)=>[src,`그림 ${k+1}`])}:OVERLAPS[g.i];const isImg=!!g.custom;
+  const layer=r.i.map(([e],k)=>isImg?`<img src="${e}" alt="" style="transform:${OV_POS[k%4]};opacity:${(1/r.i.length+.12).toFixed(2)}">`:`<span class="emo" style="transform:${OV_POS[k%4]}">${e}</span>`).join('');
+  return `<div class="view">${head('게임 2 · 겹친 그림 맞추기',g.custom?'직접 만든 문제':`${g.i+1} / ${OVERLAPS.length}`)}<div class="stage">
+   ${g.i===0&&!g.rev&&!g.custom?`<p class="lead">팀원끼리 머리를 맞대고 1분 안에 겹쳐진 대상을 <b>모두</b> 종이에 적어 주세요. 하나 맞힐 때마다 1점!</p>`:''}
+   <span class="badge">${esc(r.t)} · ${r.i.length}개가 겹쳐 있어요</span>
+   ${g.rev?`<div class="spread">${r.i.map(([e,n],k)=>`<div style="animation-delay:${k*.12}s">${isImg?`<img src="${e}" alt="${esc(n)}">`:`<span class="e emo">${e}</span>`}<b>${esc(n)}</b></div>`).join('')}</div>`
+     :`<div class="ov ${g.gray?'gray':''}">${layer}</div>`}
+   ${g.rev?'':timerHTML(60)}
+   </div><div class="ctrl"><button class="btn" data-act="g2prev" ${g.i===0||g.custom?'disabled':''}>← 이전</button>
+   <button class="btn pri" data-act="rev">${g.rev?'다시 겹치기':'정답 보기'}</button><button class="btn" data-act="g2next" ${g.i===OVERLAPS.length-1||g.custom?'disabled':''}>다음 →</button>
+   <button class="btn" data-act="gray">${g.gray?'컬러로':'흑백으로 (어렵게)'}</button>
+   ${g.custom?`<button class="btn" data-act="g2clear">기본 문제로</button>`:`<label class="btn" style="display:inline-flex;align-items:center">내 사진으로 만들기<input type="file" accept="image/*" multiple id="g2file" hidden></label>`}</div>${scoreBar()}</div>`;
+}
+
+function game3(){
+  const g=S.g3;const c=CHO_CATS[g.c];const it=c.items[g.i];const q=c.type==='cho'?chosung(it):it[0];const a=c.type==='cho'?it:it[1];
+  return `<div class="view">${head('게임 3 · 초성 & 줄임말 퀴즈',`${esc(c.k)} ${g.i+1} / ${c.items.length}`)}<div class="stage">
+   <div class="tabs">${CHO_CATS.map((x,k)=>`<button class="tab ${k===g.c?'on':''}" data-act="g3cat" data-v="${k}">${esc(x.k)}</button>`).join('')}</div>
+   <p class="lead">${c.type==='cho'?'초성을 보고 단어를 맞혀요':'이 줄임말의 원래 뜻은?'} · 팀 구호를 먼저 외친 팀에게 정답 기회!</p>
+   <p class="big ${c.type==='cho'?'cho':'quote'}" style="${c.type==='abbr'?'font-size:clamp(60px,11vw,160px)':''}">${esc(q)}</p>
+   ${g.rev?`<p class="big answer" style="${c.type==='abbr'?'font-size:clamp(28px,4.5vw,64px)':''}">${esc(a)}</p>`:''}
+   <div class="buzz">${teams.map((t,k)=>`<button class="${g.buzz===k?'on':''}" data-act="buzz" data-v="${k}">${esc(t.n)} 먼저!</button>`).join('')}</div>
+   ${g.buzz>=0&&!g.rev?`<button class="btn grn" data-act="g3ok">${esc(teams[g.buzz].n)} 정답 (+1)</button>`:''}
+   </div><div class="ctrl"><button class="btn" data-act="g3prev" ${g.i===0?'disabled':''}>← 이전</button>
+   <button class="btn pri" data-act="rev">${g.rev?'정답 숨기기':'정답 보기'}</button><button class="btn" data-act="g3next">다음 →</button></div>${scoreBar()}</div>`;
+}
+
+function game4(){
+  const g=S.g4;
+  if(g.mode==='list')return `<div class="view">${head('게임 4 · 줄줄이 말해요','21:00 ~ 21:15')}<div class="stage">
+   ${intro('진행 방법',['MC가 주제를 하나 골라 화면에 띄워요.','지목된 팀은 1번부터 마지막 사람까지 순서대로, 겹치지 않게 단어를 하나씩 외쳐요.','제한 시간 안에 팀원 전원이 한 바퀴를 통과하면 성공, 1점!'],'초반은 쉬운 주제로 시작해 뒤로 갈수록 직무 주제로 난이도를 올려 보세요.')}
+   <div class="topics">${TOPICS.map(l=>`<div class="lvl"><h4>${esc(l.lv)}</h4><div class="opts">${l.items.map(t=>`<button class="${used.g4.includes(t)?'done':''}" data-act="g4pick" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}</div>
+   </div>${scoreBar()}</div>`;
+  return `<div class="view">${head('게임 4 · 줄줄이 말해요',esc(teams[g.team].n)+' 차례')}<div class="stage">
+   <span class="badge">주제</span><p class="big topic">${esc(g.topic)}</p>
+   <div class="buzz">${teams.map((t,k)=>`<button class="${g.team===k?'on':''}" data-act="g4team" data-v="${k}">${esc(t.n)}</button>`).join('')}</div>
+   ${timerHTML(g.sec,true)}
+   <div class="tabs">${[15,20,30].map(s=>`<button class="tab ${g.sec===s?'on':''}" data-act="g4sec" data-v="${s}">${s}초</button>`).join('')}</div>
+   </div><div class="ctrl"><button class="btn" data-act="g4list">주제 목록</button><button class="btn grn" data-act="g4ok">성공! ${esc(teams[g.team].n)} +1</button><button class="btn" data-act="g4fail">아쉽게 실패</button></div>${scoreBar()}</div>`;
+}
+
+/* ---------- 라우팅 ---------- */
+const VIEWS={home,game1,game2,game3,game4};
+let route='home';
+function render(){const r=route;$('#app').innerHTML=(VIEWS[r]||(SCHEDULE.some(s=>s.id===r)?()=>info(r):home))();
+  const f=$('#g2file');if(f)f.addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4);if(fs.length<2){return}
+    Promise.all(fs.map(x=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(x)}))).then(srcs=>{S.g2.custom=srcs;S.g2.rev=false;resetTimer(60);render()})})}
+function go(r){stopTimer();tm.total=0;S.rv=0;route=r||'home';if(location.hash.slice(1)!==route)history.replaceState(null,'','#'+route);render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';if(h!==route)go(h)});
+
+/* ---------- 이벤트 ---------- */
+function act(a,el){const v=el.dataset.v;
+  switch(a){
+  case'plus':case'minus':teams[+el.dataset.t].p=Math.max(0,teams[+el.dataset.t].p+(a==='plus'?1:-1));saveTeams();document.querySelectorAll('.score').forEach(s=>s.outerHTML=scoreBar());if(a==='plus')beep(1200,.08);return;
+  case'teams':openTeams();return;
+  case'fs':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}return;
+  case'tstart':toggleTimer();return;
+  case'treset':resetTimer();return;
+  case'rev':{const g=S[route.replace('game','g')];if(g){g.rev=!g.rev;if(g.rev){stopTimer();beep(1046,.15)}}break}
+  case'era':S.g1.era=v;break;
+  case'g1q':S.g1.mode='q';S.g1.i=+v;S.g1.rev=false;markUsed('g1',+v+1);break;
+  case'g1grid':S.g1.mode='grid';break;
+  case'g1prev':S.g1.i--;S.g1.rev=false;markUsed('g1',S.g1.i+1);break;
+  case'g1next':S.g1.i++;S.g1.rev=false;markUsed('g1',S.g1.i+1);break;
+  case'g2prev':S.g2.i--;S.g2.rev=false;tm.total=0;break;
+  case'g2next':S.g2.i++;S.g2.rev=false;tm.total=0;stopTimer();break;
+  case'gray':S.g2.gray=!S.g2.gray;break;
+  case'g2clear':S.g2.custom=null;S.g2.rev=false;tm.total=0;break;
+  case'g3cat':S.g3.c=+v;S.g3.i=0;S.g3.rev=false;S.g3.buzz=-1;break;
+  case'g3prev':S.g3.i--;S.g3.rev=false;S.g3.buzz=-1;break;
+  case'g3next':{const c=CHO_CATS[S.g3.c];if(S.g3.i<c.items.length-1)S.g3.i++;else{S.g3.c=(S.g3.c+1)%CHO_CATS.length;S.g3.i=0}S.g3.rev=false;S.g3.buzz=-1;break}
+  case'buzz':S.g3.buzz=S.g3.buzz===+v?-1:+v;beep(880,.15);break;
+  case'g3ok':teams[S.g3.buzz].p++;saveTeams();S.g3.rev=true;beep(1200,.1);break;
+  case'g4pick':S.g4.mode='topic';S.g4.topic=v;markUsed('g4',v);stopTimer();tm.total=0;break;
+  case'g4list':S.g4.mode='list';stopTimer();tm.total=0;break;
+  case'g4team':S.g4.team=+v;resetTimer(S.g4.sec);break;
+  case'g4sec':S.g4.sec=+v;stopTimer();tm.total=0;break;
+  case'g4ok':teams[S.g4.team].p++;saveTeams();beep(1200,.1);S.g4.team=(S.g4.team+1)%teams.length;resetTimer(S.g4.sec);break;
+  case'g4fail':S.g4.team=(S.g4.team+1)%teams.length;resetTimer(S.g4.sec);break;
+  case'partyq':S.party++;break;
+  case'hide':hide=!hide;store.set('hide',hide);break;
+  case'rvnext':S.rv++;if(S.rv>=teams.length){fanfare();confetti()}else beep(700,.25);break;
+  case'rvreset':S.rv=0;break;
+  default:return}
+  render()}
+document.addEventListener('input',e=>{if(!e.target.matches('.tin'))return;const i=+e.target.dataset.t;teams[i].n=e.target.value.trim()||DEFAULT_TEAMS[i];saveTeams();document.querySelectorAll('.score').forEach(x=>x.outerHTML=scoreBar())});
+function fanfare(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,i===3?.6:.18),i*170))}
+function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#d63a2f','#e8b24a','#165a43','#ffffff','#7ab8ff'];
+  c.innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};--dx:${(Math.random()*200-100).toFixed(0)}px;animation-duration:${(2.5+Math.random()*2.5).toFixed(2)}s;animation-delay:${(Math.random()*.8).toFixed(2)}s"></i>`).join('');
+  document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b)});
+document.addEventListener('keydown',e=>{if(e.target.matches('input')||$('#teamDlg').open)return;const k=e.key;
+  const map={game1:['g1prev','g1next'],game2:['g2prev','g2next'],game3:['g3prev','g3next']}[route];
+  if(k==='Escape'){go('home');return}
+  if(map&&(k==='ArrowLeft'||k==='ArrowRight')){const b=document.querySelector(`[data-act=${map[k==='ArrowLeft'?0:1]}]`);if(b&&!b.disabled)b.click();e.preventDefault()}
+  if(k===' '&&route==='award'){const b=document.querySelector('[data-act=rvnext]');if(b){b.click();e.preventDefault()}return}
+  if(k===' '&&document.querySelector('[data-act=rev]')){document.querySelector('[data-act=rev]').click();e.preventDefault()}
+  if((k==='t'||k==='T')&&$('#tnum'))toggleTimer()});
+
+/* ---------- 팀 설정 ---------- */
+function openTeams(){$('#teamForm').innerHTML=teams.map((t,i)=>`<label>${i+1}팀<input id="tn${i}" value="${esc(t.n)}" maxlength="12" placeholder="팀 이름 입력"></label>`).join('');try{$('#teamDlg').showModal()}catch(e){$('#teamDlg').setAttribute('open','')}}
+$('#saveTeam').addEventListener('click',()=>{teams.forEach((t,i)=>{const v=$('#tn'+i).value.trim();if(v)t.n=v});saveTeams();$('#teamDlg').close();render()});
+$('#resetScore').addEventListener('click',()=>{teams.forEach(t=>t.p=0);used.g1=[];used.g2=[];used.g3=[];used.g4=[];saveTeams();store.set('used',used);$('#teamDlg').close();render()});
+
+go(location.hash.slice(1)||'home');
+}
+</script>
+</body>
+</html>
