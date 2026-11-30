@@ -123,6 +123,16 @@ kbd{font:700 12px "Noto Sans KR",sans-serif;background:var(--card);border-radius
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .scene{max-width:min(980px,92vw);max-height:40vh;border-radius:22px;object-fit:contain;box-shadow:0 0 0 6px var(--gold),0 0 0 11px color-mix(in srgb,var(--red) 70%,transparent),0 20px 40px -20px rgba(0,0,0,.5);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 .withpic{gap:10px}.withpic .quote{font-size:clamp(20px,2.4vw,34px)}.withpic .answer{font-size:clamp(36px,5vw,72px)}.withpic .scene{max-height:34vh}
+.plist{display:grid;gap:8px;width:min(1100px,100%)}
+.prow{display:grid;grid-template-columns:64px 96px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 14px;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+.prow .q{font-weight:900}.prow .ti{font-weight:800;font-size:18px}.prow .ti small{display:block;color:var(--sub);font-weight:500;font-size:13px}
+.prow .th{width:96px;height:60px;border-radius:10px;background:var(--card2);object-fit:cover;display:grid;place-items:center;font-size:12px;color:var(--sub)}
+.prow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.prow .acts a,.prow .acts label,.prow .acts button{height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:12px;font-weight:800;font-size:14px;background:var(--card2);color:var(--ink);text-decoration:none;cursor:pointer}
+.prow .acts a{background:var(--pine2);color:#fff}
+.drop{width:min(1100px,100%);border:3px dashed var(--frame);border-radius:22px;padding:22px;text-align:center;background:var(--card)}
+.drop.over{background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+@media(max-width:700px){.prow{grid-template-columns:44px minmax(0,1fr)}.prow .th{display:none}.prow .acts{grid-column:1/-1;justify-content:flex-start}}
 .tile.pic::before{content:"사진";position:absolute;bottom:6px;right:6px;font-size:10px;font-weight:800;color:#2a1d00;background:var(--gold);border-radius:999px;padding:1px 6px}
 .hintline{font-size:clamp(28px,4vw,56px);font-weight:900;letter-spacing:.12em;color:var(--gold2)}
 .counter{font-weight:800;color:var(--sub);font-size:15px}
@@ -528,12 +538,22 @@ function nextParty(){const p=S.party;let pool=PARTY_Q.map((_,i)=>i).filter(i=>i!
 /* ================= 게임 1 ================= */
 function game1(){
   const g=S.g1;
+  if(g.mode==='photos'){const have=MOVIES.filter(m=>imgs[m.n]).length;
+    return `<div class="view">${head('게임 1 · 정답 사진 준비','MC 전용')}<div class="stage">
+     ${intro('사진 준비 방법',['영화 옆 <b>검색</b> 버튼을 누르면 새 창에서 이미지 검색이 열려요.','마음에 드는 사진을 내려받을 때 파일 이름을 <b>영화 제목</b>으로 저장해요. 예) 기생충.jpg','다 받은 뒤 아래 상자에 <b>파일을 한꺼번에 끌어다 놓거나</b> 골라 주세요. 제목이 같은 문제에 자동으로 들어가요.'],'사진은 이 브라우저에만 저장돼요. 행사 당일 띄울 노트북과 같은 주소에서 준비해 주세요. 회사 행사에 써도 되는 이미지인지는 꼭 확인해 주세요.')}
+     <label class="drop" id="pdrop"><b style="font-size:20px">여기에 사진 파일을 끌어다 놓거나 눌러서 한꺼번에 고르기</b><br><span class="lead">파일 이름에 영화 제목이나 문제 번호(예: Q37)가 들어 있으면 자동으로 찾아 넣어요</span><input type="file" accept="image/*" multiple id="pbulk" hidden></label>
+     <p class="counter">사진 준비 ${have} / ${MOVIES.length}</p>
+     <div class="plist">${MOVIES.map(m=>`<div class="prow"><span class="q num">Q${String(m.n).padStart(2,'0')}</span>${imgs[m.n]?`<img class="th" src="${imgs[m.n]}" alt="">`:`<span class="th">사진 없음</span>`}
+      <span class="ti">${esc(m.a)}<small>${m.y}년</small></span><span class="acts"><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('영화 '+m.a+' '+m.y+' 포스터')}" target="_blank" rel="noopener">검색</a>
+      <label>${imgs[m.n]?'바꾸기':'올리기'}<input type="file" accept="image/*" class="pone" data-n="${m.n}" hidden></label>${imgs[m.n]?`<button data-act="pdel" data-v="${m.n}">빼기</button>`:''}</span></div>`).join('')}</div>
+     <button class="btn pri" data-act="g1grid">문제 목록으로</button></div>${scoreBar()}</div>`}
   if(g.mode==='grid'){
     const eras=['전체','1990년대','2000년대','2010년대','최신작'];const list=MOVIES.filter(m=>g.era==='전체'||m.era===g.era);
     return `<div class="view">${head('게임 1 · 명대사 영화 퀴즈','20:15 ~ 20:30')}<div class="stage">
      ${intro('진행 방법',['연대와 개봉연도 힌트와 함께 화면의 명대사를 봐요.','영화 제목을 가장 먼저 외친 팀이 정답 기회를 얻어요.','정답 보기로 영화 제목을 확인해요. 성대모사까지 하면 보너스 1점!'],`총 ${MOVIES.length}문항 · 15분이면 15~20문제가 적당해요. 막히면 '초성 힌트'를 열어 주세요.`)}
      <div class="tabs">${eras.map(e=>`<button class="tab ${g.era===e?'on':''}" data-act="era" data-v="${e}">${e==='최신작'?'2015년 이후 최신작':e}</button>`).join('')}</div>
-     <p class="counter">출제 완료 ${used.g1.length} / ${MOVIES.length}</p>
+     <p class="counter">출제 완료 ${used.g1.length} / ${MOVIES.length} · 정답 사진 ${MOVIES.filter(m=>imgs[m.n]).length} / ${MOVIES.length}</p>
+     <button class="btn gold" data-act="g1photos">정답 사진 한꺼번에 준비하기</button>
      <div class="grid">${list.map(m=>`<button class="tile num ${used.g1.includes(m.n)?'done':''} ${imgs[m.n]?'pic':''}" data-act="g1q" data-v="${m.n-1}">Q${String(m.n).padStart(2,'0')}<small>${m.y}</small></button>`).join('')}</div>
      </div>${scoreBar()}</div>`}
   const m=MOVIES[g.i];
@@ -649,6 +669,15 @@ function render(){const r=route;$('#app').innerHTML=(VIEWS[r]||(SCHEDULE.some(s=
     Promise.all(fs.map(x=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(x)}))).then(srcs=>{S.g2.custom=srcs;S.g2.mode='q';S.g2.st='cover';tm.total=0;render()})});
   const g1f=$('#g1file');if(g1f)g1f.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const n=MOVIES[S.g1.i].n;
     shrink(f).then(d=>{imgs[n]=d;idbPut(n,d);if(!idb)toast('이 브라우저에서는 사진이 저장되지 않아 새로고침하면 사라져요');else toast(`Q${String(n).padStart(2,'0')} 정답 사진을 넣었어요`);S.g1.rev=true;render()}).catch(()=>toast('사진을 읽지 못했어요'))});
+  const norm=x=>String(x).replace(/\.[a-z0-9]+$/i,'').replace(/[^0-9a-zA-Z가-힣]/g,'').toLowerCase();
+  const matchFile=f=>{const nm=norm(f.name);const q=nm.match(/^q?0*(\d{1,2})(?!\d)/);
+    let m=MOVIES.slice().sort((a,b)=>norm(b.a).length-norm(a.a).length).find(x=>nm.includes(norm(x.a)));
+    if(!m&&q){m=MOVIES.find(x=>x.n===+q[1])}return m};
+  const addFiles=fs=>{let ok=0,miss=[];Promise.all([...fs].map(f=>{const m=matchFile(f);if(!m){miss.push(f.name);return}
+      return shrink(f).then(d=>{imgs[m.n]=d;idbPut(m.n,d);ok++}).catch(()=>miss.push(f.name))})).then(()=>{render();toast(`${ok}장 넣었어요`+(miss.length?` · 못 찾은 파일 ${miss.length}개: ${miss.slice(0,3).join(', ')}${miss.length>3?' 외':''}`:''))})};
+  const pb=$('#pbulk');if(pb)pb.addEventListener('change',e=>addFiles(e.target.files));
+  const pdz=$('#pdrop');if(pdz){pdz.addEventListener('dragover',e=>{e.preventDefault();pdz.classList.add('over')});pdz.addEventListener('dragleave',()=>pdz.classList.remove('over'));pdz.addEventListener('drop',e=>{e.preventDefault();pdz.classList.remove('over');addFiles(e.dataTransfer.files)})}
+  document.querySelectorAll('.pone').forEach(inp=>inp.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const n=+inp.dataset.n;shrink(f).then(d=>{imgs[n]=d;idbPut(n,d);render();toast(`Q${String(n).padStart(2,'0')} 사진을 넣었어요`)})}));
   const dn=$('#dn');if(dn)dn.addEventListener('change',()=>{S.draw.n=Math.max(2,Math.min(999,+dn.value||2));store.set('draw',S.draw);render()});
   const dl=$('#dlist');if(dl)dl.addEventListener('change',()=>{S.draw.list=dl.value;store.set('draw',S.draw);render()});
   const dd=$('#dnodup');if(dd)dd.addEventListener('change',()=>{S.draw.nodup=dd.checked;store.set('draw',S.draw);render()});
@@ -679,6 +708,8 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'era':g1.era=v;break;
   case'g1q':g1.mode='q';g1.i=+v;g1.rev=false;g1.hint=false;markUsed('g1',+v+1);break;
   case'g1grid':g1.mode='grid';break;
+  case'g1photos':g1.mode='photos';break;
+  case'pdel':delete imgs[+v];idbDel(+v);break;
   case'g1delimg':{const n=MOVIES[g1.i].n;delete imgs[n];idbDel(n);toast('사진을 뺐어요');break}
   case'g1hint':g1.hint=!g1.hint;beep(700,.1);break;
   case'g1prev':g1.i--;g1.rev=false;g1.hint=false;markUsed('g1',g1.i+1);break;
