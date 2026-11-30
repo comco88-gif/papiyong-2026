@@ -121,6 +121,9 @@ kbd{font:700 12px "Noto Sans KR",sans-serif;background:var(--card);border-radius
 .badge svg{width:18px;height:18px;color:var(--gold)}
 .answer{font-size:clamp(44px,8vw,110px);color:var(--red);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
+.scene{max-width:min(980px,92vw);max-height:40vh;border-radius:22px;object-fit:contain;box-shadow:0 0 0 6px var(--gold),0 0 0 11px color-mix(in srgb,var(--red) 70%,transparent),0 20px 40px -20px rgba(0,0,0,.5);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.withpic{gap:10px}.withpic .quote{font-size:clamp(20px,2.4vw,34px)}.withpic .answer{font-size:clamp(36px,5vw,72px)}.withpic .scene{max-height:34vh}
+.tile.pic::before{content:"사진";position:absolute;bottom:6px;right:6px;font-size:10px;font-weight:800;color:#2a1d00;background:var(--gold);border-radius:999px;padding:1px 6px}
 .hintline{font-size:clamp(28px,4vw,56px);font-weight:900;letter-spacing:.12em;color:var(--gold2)}
 .counter{font-weight:800;color:var(--sub);font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;width:min(1160px,100%)}
@@ -388,6 +391,15 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const icon=(id,cls='')=>`<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const holly=()=>icon('holly','holly');
 
+/* ================= 정답 사진 (이 브라우저의 IndexedDB에 저장) ================= */
+const imgs={};let idb=null;
+function openIDB(){return new Promise(res=>{try{const r=indexedDB.open('papi26-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('g1');r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+function idbAll(){return new Promise(res=>{if(!idb)return res();try{const t=idb.transaction('g1');const st=t.objectStore('g1');const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){imgs[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}})}
+function idbPut(k,v){try{idb.transaction('g1','readwrite').objectStore('g1').put(v,k)}catch(e){}}
+function idbDel(k){try{idb.transaction('g1','readwrite').objectStore('g1').delete(k)}catch(e){}}
+function shrink(file){return new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.86))};im.onerror=rej;im.src=rd.result};rd.onerror=rej;rd.readAsDataURL(file)})}
+openIDB().then(idbAll).then(()=>{if(route==='game1')render()});
+
 /* ================= 사운드 ================= */
 let actx=null;
 function beep(f=880,d=.18,type='sine'){if(mute)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.22,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
@@ -522,15 +534,18 @@ function game1(){
      ${intro('진행 방법',['연대와 개봉연도 힌트와 함께 화면의 명대사를 봐요.','영화 제목을 가장 먼저 외친 팀이 정답 기회를 얻어요.','정답 보기로 영화 제목을 확인해요. 성대모사까지 하면 보너스 1점!'],`총 ${MOVIES.length}문항 · 15분이면 15~20문제가 적당해요. 막히면 '초성 힌트'를 열어 주세요.`)}
      <div class="tabs">${eras.map(e=>`<button class="tab ${g.era===e?'on':''}" data-act="era" data-v="${e}">${e==='최신작'?'2015년 이후 최신작':e}</button>`).join('')}</div>
      <p class="counter">출제 완료 ${used.g1.length} / ${MOVIES.length}</p>
-     <div class="grid">${list.map(m=>`<button class="tile num ${used.g1.includes(m.n)?'done':''}" data-act="g1q" data-v="${m.n-1}">Q${String(m.n).padStart(2,'0')}<small>${m.y}</small></button>`).join('')}</div>
+     <div class="grid">${list.map(m=>`<button class="tile num ${used.g1.includes(m.n)?'done':''} ${imgs[m.n]?'pic':''}" data-act="g1q" data-v="${m.n-1}">Q${String(m.n).padStart(2,'0')}<small>${m.y}</small></button>`).join('')}</div>
      </div>${scoreBar()}</div>`}
   const m=MOVIES[g.i];
-  return `<div class="view">${head('게임 1 · 명대사 영화 퀴즈',`Q${String(m.n).padStart(2,'0')} / ${MOVIES.length}`)}<div class="stage">
+  return `<div class="view">${head('게임 1 · 명대사 영화 퀴즈',`Q${String(m.n).padStart(2,'0')} / ${MOVIES.length}`)}<div class="stage ${g.rev&&imgs[m.n]?'withpic':''}">
    <span class="badge">${icon('star')}${m.era==='최신작'?'2015년 이후':m.era} · ${m.y}년 개봉</span>
    <p class="big quote">“${esc(m.q.replace(/^“|”$/g,''))}”</p>
+   ${g.rev&&imgs[m.n]?`<img class="scene" src="${imgs[m.n]}" alt="${esc(m.a)} 장면">`:''}
    ${g.rev?`<p class="big answer">${esc(m.a)}</p>`:g.hint?`<p class="hintline">${esc(chosung(m.a))}</p><p class="lead">초성 힌트 · 영화 제목은?</p>`:`<p class="lead">이 명대사가 나오는 영화 제목은?</p>`}
    </div><div class="ctrl"><button class="btn" data-act="g1grid">문제 목록</button><button class="btn" data-act="g1prev" ${g.i===0?'disabled':''}>← 이전</button>
    ${g.rev?'':`<button class="btn" data-act="g1hint">${g.hint?'힌트 숨기기':'초성 힌트'}</button>`}
+   <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer" title="정답을 공개할 때 함께 보여줄 사진">${imgs[m.n]?'사진 바꾸기':'정답 사진 넣기'}<input type="file" accept="image/*" id="g1file" hidden></label>
+   ${imgs[m.n]?`<button class="btn" data-act="g1delimg">사진 빼기</button>`:''}
    <button class="btn pri" data-act="rev">${g.rev?'정답 숨기기':'정답 보기'}</button><button class="btn" data-act="g1next" ${g.i===MOVIES.length-1?'disabled':''}>다음 →</button></div>${scoreBar()}</div>`;
 }
 
@@ -632,6 +647,8 @@ let route='home';
 function render(){const r=route;$('#app').innerHTML=(VIEWS[r]||(SCHEDULE.some(s=>s.id===r)?()=>info(r):home))();
   const f=$('#g2file');if(f)f.addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4);if(fs.length<2){toast('사진을 2~4장 골라 주세요');return}
     Promise.all(fs.map(x=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(x)}))).then(srcs=>{S.g2.custom=srcs;S.g2.mode='q';S.g2.st='cover';tm.total=0;render()})});
+  const g1f=$('#g1file');if(g1f)g1f.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const n=MOVIES[S.g1.i].n;
+    shrink(f).then(d=>{imgs[n]=d;idbPut(n,d);if(!idb)toast('이 브라우저에서는 사진이 저장되지 않아 새로고침하면 사라져요');else toast(`Q${String(n).padStart(2,'0')} 정답 사진을 넣었어요`);S.g1.rev=true;render()}).catch(()=>toast('사진을 읽지 못했어요'))});
   const dn=$('#dn');if(dn)dn.addEventListener('change',()=>{S.draw.n=Math.max(2,Math.min(999,+dn.value||2));store.set('draw',S.draw);render()});
   const dl=$('#dlist');if(dl)dl.addEventListener('change',()=>{S.draw.list=dl.value;store.set('draw',S.draw);render()});
   const dd=$('#dnodup');if(dd)dd.addEventListener('change',()=>{S.draw.nodup=dd.checked;store.set('draw',S.draw);render()});
@@ -662,6 +679,7 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'era':g1.era=v;break;
   case'g1q':g1.mode='q';g1.i=+v;g1.rev=false;g1.hint=false;markUsed('g1',+v+1);break;
   case'g1grid':g1.mode='grid';break;
+  case'g1delimg':{const n=MOVIES[g1.i].n;delete imgs[n];idbDel(n);toast('사진을 뺐어요');break}
   case'g1hint':g1.hint=!g1.hint;beep(700,.1);break;
   case'g1prev':g1.i--;g1.rev=false;g1.hint=false;markUsed('g1',g1.i+1);break;
   case'g1next':g1.i++;g1.rev=false;g1.hint=false;markUsed('g1',g1.i+1);break;
