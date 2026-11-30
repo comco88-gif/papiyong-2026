@@ -375,7 +375,7 @@ let nowManual=store.get('now','');
 let hist=store.get('hist',[]);
 const used=Object.assign({g1:[],g2:[],g3:[],g4:[]},store.get('used',{}));
 const S={g1:{mode:'grid',era:'전체',i:0,rev:false,hint:false},g2:{mode:'grid',i:0,st:'cover',gray:false,custom:null},
- g3:{c:0,i:0,rev:false,buzz:-1,out:[]},g4:{mode:'list',topic:'',team:0,sec:20},
+ g3:{mode:'intro',c:0,i:0,rev:false,buzz:-1,out:[]},g4:{mode:'list',topic:'',team:0,sec:20},
  party:{cur:-1,nodup:true,seen:[],n:0},rv:0,aw:'rank',
  draw:Object.assign({mode:'num',n:30,list:'',nodup:true,drawn:[]},store.get('draw',{})),drawRes:null,rolling:false};
 const $=s=>document.querySelector(s);
@@ -444,7 +444,7 @@ const nowAuto=()=>{const d=new Date();if(!(d.getFullYear()===2026&&d.getMonth()=
 const nowId=()=>nowManual||nowAuto();
 const mcChips=()=>`<button class="chip ${mute?'':'on'}" data-act="mute" title="효과음 (M)">${mute?'소리 꺼짐':'소리 켜짐'}</button><button class="chip ${hide?'on':''}" data-act="hide">${hide?'점수 보이기':'점수 가리기'}</button><button class="chip" data-act="settings">MC 설정</button><button class="chip" data-act="fs">전체화면</button>`;
 const head=(title,sub)=>`<div class="vhead"><button class="chip" data-go="home">← 일정</button><h2>${title}${sub?`<span>${sub}</span>`:''}</h2>${mcChips()}</div>`;
-const intro=(title,steps,tip)=>`<div class="hcard card">${holly()}<h3>${title}</h3><ol class="steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${tip?`<p class="lead" style="margin-top:14px">${tip}</p>`:''}</div>`;
+const intro=(title,steps,tip)=>`<div class="hcard card">${holly()}<h3>${title}</h3><ol class="steps">${steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>${tip?`<p class="lead" style="margin-top:14px">${tip}</p>`:''}</div>`;
 
 /* ================= 홈 ================= */
 function home(){
@@ -560,16 +560,23 @@ function game2(){
 
 /* ================= 게임 3 ================= */
 function game3(){
-  const g=S.g3;const c=CHO_CATS[g.c];const it=c.items[g.i];const q=c.type==='cho'?chosung(it):it[0];const a=c.type==='cho'?it:it[1];
+  const g=S.g3;
+  if(g.mode==='intro')return `<div class="view">${head('게임 3 · 초성 & 줄임말 퀴즈','20:45 ~ 21:00')}<div class="stage">
+   ${intro('진행 방법',['먼저 1분 동안 팀별로 <b>팀 구호</b>를 정해요. 짧고 크게 외칠 수 있는 걸로!','화면에 초성(예: <b>ㅅㅌ</b> → 산타)이나 줄임말이 나오면, 답을 아는 팀은 <b>팀 구호를 외치고 손을 들어요.</b>','MC가 가장 먼저 외친 팀을 지목하면 그 팀이 답해요. 정답이면 1점, 틀리면 다른 팀에게 기회가 넘어가요.','줄임말 문제는 원래 뜻을 맞혀요. 예) <b>저메추</b> → 저녁 메뉴 추천'],'서두르지 않아도 괜찮아요. 문제가 뜨면 팀원끼리 잠깐 상의한 뒤 구호를 외쳐도 돼요.')}
+   <div class="hcard card" style="text-align:center">${holly()}<h3>팀 구호 정하기 · 1분</h3>${timerHTML(60)}</div>
+   <p class="lead">카테고리를 골라 시작하세요</p>
+   <div class="tabs">${CHO_CATS.map((x,k)=>`<button class="tab" data-act="g3start" data-v="${k}">${esc(x.k)} · ${x.items.length}문제</button>`).join('')}</div>
+   <button class="btn pri" data-act="g3start" data-v="0" style="height:64px;font-size:20px">첫 문제 시작하기</button>
+   </div>${scoreBar()}</div>`;const c=CHO_CATS[g.c];const it=c.items[g.i];const q=c.type==='cho'?chosung(it):it[0];const a=c.type==='cho'?it:it[1];
   const total=CHO_CATS.reduce((s,x)=>s+x.items.length,0);markUsed('g3',g.c+'-'+g.i);
   return `<div class="view">${head('게임 3 · 초성 & 줄임말 퀴즈',`${esc(c.k)} ${g.i+1} / ${c.items.length}`)}<div class="stage">
    <div class="tabs">${CHO_CATS.map((x,k)=>`<button class="tab ${k===g.c?'on':''}" data-act="g3cat" data-v="${k}">${esc(x.k)}</button>`).join('')}</div>
-   <p class="lead">${c.type==='cho'?'초성을 보고 단어를 맞혀요':'이 줄임말의 원래 뜻은?'} · 팀 구호를 먼저 외친 팀에게 정답 기회! <span class="counter">(출제 ${used.g3.length}/${total})</span></p>
+   <p class="lead">${c.type==='cho'?'초성을 보고 단어를 맞혀요':'이 줄임말의 원래 뜻은?'} · 팀원끼리 상의하고, 정답을 알면 팀 구호! <span class="counter">(출제 ${used.g3.length}/${total})</span></p>
    <p class="big ${c.type==='cho'?'cho':'quote'}" style="${c.type==='abbr'?'font-size:clamp(64px,11vw,170px)':''}">${esc(q)}</p>
    ${g.rev?`<p class="big answer" style="${c.type==='abbr'?'font-size:clamp(30px,4.6vw,66px)':''}">${esc(a)}</p>`:''}
    ${g.rev?'':`<div class="buzz">${teams.map((t,k)=>`<button class="${g.buzz===k?'on':''} ${g.out.includes(k)?'out':''}" data-act="buzz" data-v="${k}" ${g.out.includes(k)?'disabled':''}><span class="dot" style="background:${TEAM_COLORS[k]}"></span>${esc(t.n)} 먼저!</button>`).join('')}</div>
    ${g.buzz>=0?`<div class="judge"><button class="btn grn" data-act="g3ok">정답! ${esc(teams[g.buzz].n)} +1</button><button class="btn" data-act="g3no">오답 · 다른 팀 기회</button><button class="btn" data-act="g3pass">패스 · 정답 공개</button></div>`:''}`}
-   </div><div class="ctrl"><button class="btn" data-act="g3prev" ${g.i===0?'disabled':''}>← 이전</button>
+   </div><div class="ctrl"><button class="btn" data-act="g3intro">게임 설명</button><button class="btn" data-act="g3prev" ${g.i===0?'disabled':''}>← 이전</button>
    <button class="btn pri" data-act="rev">${g.rev?'정답 숨기기':'정답 보기'}</button><button class="btn" data-act="g3next">다음 →</button></div>${scoreBar()}</div>`;
 }
 
@@ -664,6 +671,8 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'g2prev':g2.i--;g2.st='cover';tm.total=0;stopTimer();break;
   case'g2next':g2.i++;g2.st='cover';tm.total=0;stopTimer();break;
   case'gray':g2.gray=!g2.gray;{const o=$('.ov');if(o){o.classList.toggle('gray',g2.gray);el.textContent=g2.gray?'컬러로':'흑백으로';return}}break;
+  case'g3start':stopTimer();tm.total=0;g3.mode='q';g3.c=+v;g3.i=0;g3.rev=false;g3.buzz=-1;g3.out=[];beep(880,.12);break;
+  case'g3intro':g3.mode='intro';g3.buzz=-1;tm.total=0;break;
   case'g3cat':g3.c=+v;g3.i=0;g3.rev=false;g3.buzz=-1;g3.out=[];break;
   case'g3prev':g3.i--;g3.rev=false;g3.buzz=-1;g3.out=[];break;
   case'g3next':{const c=CHO_CATS[g3.c];if(g3.i<c.items.length-1)g3.i++;else{g3.c=(g3.c+1)%CHO_CATS.length;g3.i=0}g3.rev=false;g3.buzz=-1;g3.out=[];break}
@@ -698,7 +707,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||$
   if(k==='u'||k==='U'){undo();return}
   const map={game1:['g1prev','g1next'],game2:['g2prev','g2next'],game3:['g3prev','g3next']}[route];
   if(map&&(k==='ArrowLeft'||k==='ArrowRight')){const b=document.querySelector(`[data-act=${map[k==='ArrowLeft'?0:1]}]`);if(b&&!b.disabled)b.click();e.preventDefault();return}
-  if(k===' '){const b=document.querySelector('[data-act=rvnext],[data-act=draw]:not([disabled]),[data-act=g2open],[data-act=rev],[data-act=partyq]');if(b){b.click();e.preventDefault()}return}
+  if(k===' '){const b=document.querySelector('[data-act=rvnext],[data-act=draw]:not([disabled]),[data-act=g2open],[data-act=rev],[data-act=partyq],.btn[data-act=g3start]');if(b){b.click();e.preventDefault()}return}
   if((k==='t'||k==='T')&&$('#tnum'))toggleTimer(route==='game4')});
 
 applyMood();
