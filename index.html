@@ -714,7 +714,7 @@ function render(){const r=route;$('#app').innerHTML=(VIEWS[r]||(SCHEDULE.some(s=
   const dl=$('#dlist');if(dl)dl.addEventListener('change',()=>{S.draw.list=dl.value;store.set('draw',S.draw);render()});
   const dd=$('#dnodup');if(dd)dd.addEventListener('change',()=>{S.draw.nodup=dd.checked;store.set('draw',S.draw);render()});
   const pd=$('#pnodup');if(pd)pd.addEventListener('change',()=>{S.party.nodup=pd.checked;render()})}
-function go(r){flowTok++;document.querySelectorAll('.toast').forEach(t=>t.remove());clearInterval(cdId);S.rolling=false;stopTimer();closeOverlay();tm.total=0;S.rv=0;route=r||'home';if(location.hash.slice(1)!==route)history.replaceState(null,'','#'+route);render();window.scrollTo(0,0)}
+function go(r){flowTok++;document.querySelectorAll('.toast').forEach(t=>t.remove());clearInterval(cdId);S.rolling=false;stopTimer();closeOverlay();tm.total=0;S.rv=0;route=r||'home';try{if(location.hash.slice(1)!==route)history.replaceState(null,'','#'+route)}catch(e){}render();window.scrollTo(0,0)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';if(h!==route)go(h)});
 
 /* ================= 이벤트 ================= */
