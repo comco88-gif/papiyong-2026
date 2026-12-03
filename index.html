@@ -162,6 +162,10 @@ kbd{font:700 12px var(--font);color:var(--ivory);background:var(--glass2);border
 @keyframes shine{50%{background-position:100% 0}}
 .tag{margin:clamp(14px,2vh,24px) 0 0;font-size:clamp(17px,1.6vw,28px);font-weight:500;color:var(--ivory);opacity:.9}
 .venue{color:var(--gold2);font-weight:600}
+.pauto{width:min(720px,70vw);margin:clamp(14px,2.4vh,26px) auto 0;display:grid;gap:10px;justify-items:center}
+.pbar{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width 1s linear}
+#pleft{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:clamp(16px,2.4vh,28px)}
 .meta span{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);font-weight:600;font-size:clamp(14px,1.05vw,17px)}
 .meta span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
@@ -609,10 +613,10 @@ const SCHEDULE=[
  {id:'teams',t:'팀 정하기 & 상품 안내',d:'팀 이름 정하기, 오늘의 상품 규칙'},
  {id:'game1',t:'명대사 영화 퀴즈',d:'',g:1},
  {id:'game2',t:'겹친 그림 맞추기',d:'',g:2},
+ {id:'party',t:'네트워킹 파티',d:'자유 네트워킹 · 2분마다 바뀌는 질문 카드'},
  {id:'game3',t:'초성 & 줄임말 퀴즈',d:'',g:3},
  {id:'game4',t:'줄줄이 말해요',d:'',g:4},
  {id:'award',t:'시상·찬조 상품 추첨·단체사진',d:'순위 공개, 상위 상품 고르기, 찬조 상품 추첨'},
- {id:'party',t:'네트워킹 파티',d:'자유 네트워킹 · 랜덤 질문 카드'},
  {id:'end',t:'마무리·정리',d:'클로징, 퇴실'}
 ];
 const INVITE_URL='https://docs.google.com/forms/d/e/1FAIpQLSdndfIDBjNQ0-UQ5E1vOO7k6TII24xsXaxlvEK1SdHhLqO4FQ/viewform';
@@ -825,7 +829,7 @@ function info(id){
    <div class="prizes"><div class="card prize top"><span class="no">상위 상품</span><h3>1등 팀이 먼저 골라요</h3><p class="lead">게임 4개 점수를 합쳐 순위를 정하고, 1등 팀부터 차례대로 상품을 골라요.</p></div>
    <div class="card prize"><span class="no">찬조 상품</span><h3>추첨 또는 게임 MVP</h3><p class="lead">행사가 끝날 때 추첨하거나, 게임에서 가장 빛난 MVP에게 드려요.</p></div></div></div>`;o.score=true}
   if(id==='award'){body=award();o.dock=awardDock()}
-  if(id==='party'){body=party();o.dock=`<button class="btn lg pri" data-act="partyq">다음 질문 뽑기 <span class="k">Space</span></button><label class="chk"><input type="checkbox" id="pnodup" ${S.party.nodup?'checked':''}>이미 나온 질문 빼기</label>${S.party.nodup?`<span class="counter">남은 질문 ${PARTY_Q.length-S.party.seen.length}개</span>`:''}<button class="btn sm" data-act="preset">처음부터</button>`;o.score=false}
+  if(id==='party'){body=party();o.dock=`<button class="btn lg ${S.party.auto?'':'pri'}" data-act="partyauto">${S.party.auto?'자동 넘기기 멈춤':'자동 넘기기 시작 (2분)'}</button><button class="btn lg ${S.party.auto?'pri':''}" data-act="partyq">다음 질문 <span class="k">Space</span></button><label class="chk"><input type="checkbox" id="pnodup" ${S.party.nodup?'checked':''}>이미 나온 질문 빼기</label>${S.party.nodup?`<span class="counter">남은 질문 ${PARTY_Q.length-S.party.seen.length}개</span>`:''}<button class="btn sm" data-act="preset">처음부터</button>`;o.score=false}
   if(id==='end')body=`<div class="closing">${icon('holly','hl')}<p class="eyebrow">THANK YOU</p><h2 class="h-display">올해도 정말<br>고생 많으셨습니다</h2><p class="lead">2027년에도 파피용에서 만나요. 자리를 정리하고 남은 짐은 함께 챙겨 주세요.</p><button class="btn lg pri" data-act="photo">단체사진 화면 띄우기</button></div>`;
   return frame(esc(s.t),'',body,o);
 }
@@ -864,7 +868,11 @@ function doDraw(){const d=S.draw;const dl=$('#dlist');if(dl)d.list=dl.value;cons
 
 /* ================= 파티 ================= */
 function party(){const p=S.party;const q=p.cur<0?null:PARTY_Q[p.cur];
-  return `<div class="qwrap"><div class="qcard ${p.n?'flip':''}"><small>${q?`CONVERSATION CARD · #${p.n}`:'PAPILLON CONVERSATION CARD'}</small><p>${q?esc(q):'질문 카드를 뽑아<br>이야기를 시작해 보세요'}</p>${icon('holly','holly')}</div></div>`}
+  return `<div class="qwrap"><div class="qcard ${p.n?'flip':''}"><small>${q?`CONVERSATION CARD · #${p.n}`:'PAPILLON CONVERSATION CARD'}</small><p>${q?esc(q):'질문 카드를 뽑아<br>이야기를 시작해 보세요'}</p>${icon('holly','holly')}</div>${p.auto?`<div class="pauto"><div class="pbar"><i id="pbar" style="width:${p.left/PARTY_SEC*100}%"></i></div><span id="pleft">${fmtS(p.left)} 뒤 다음 질문</span></div>`:''}</div>`}
+const PARTY_SEC=120;let partyId=0;const fmtS=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+function partyAuto(on){const p=S.party;clearInterval(partyId);p.auto=on;if(!on)return;if(p.cur<0)nextParty();p.left=PARTY_SEC;
+  partyId=setInterval(()=>{if(route!=='party'||!p.auto){clearInterval(partyId);return}p.left--;if(p.left<=0){nextParty();p.left=PARTY_SEC;render();return}
+    const b=$('#pbar'),l=$('#pleft');if(b)b.style.width=(p.left/PARTY_SEC*100)+'%';if(l)l.textContent=fmtS(p.left)+' 뒤 다음 질문';if(p.left===10)beep(660,.08,'sine',.06)},1000)}
 function nextParty(){const p=S.party;let pool=PARTY_Q.map((_,i)=>i).filter(i=>i!==p.cur);if(p.nodup){pool=pool.filter(i=>!p.seen.includes(i));if(!pool.length){p.seen=[];pool=PARTY_Q.map((_,i)=>i).filter(i=>i!==p.cur);toast('모든 질문이 나왔어요. 처음부터 다시 섞을게요')}}
   p.cur=rnd(pool);p.seen.push(p.cur);p.n++;beep(880,.1,'triangle')}
 
@@ -988,7 +996,7 @@ function bindInputs(){
   const dl=$('#dlist');if(dl)dl.addEventListener('change',()=>{S.draw.list=dl.value;store.set('draw',S.draw);render()});
   const dd=$('#dnodup');if(dd)dd.addEventListener('change',()=>{S.draw.nodup=dd.checked;store.set('draw',S.draw);render()});
   const pd=$('#pnodup');if(pd)pd.addEventListener('change',()=>{S.party.nodup=pd.checked;render()})}
-function go(r){flowTok++;clearInterval(cdId);S.rolling=false;stopTimer();closeOverlay();document.querySelectorAll('.toast').forEach(t=>t.remove());tm.total=0;S.rv=0;route=r||'home';
+function go(r){flowTok++;if(r!=='party'&&S.party.auto){clearInterval(partyId);S.party.auto=false}clearInterval(cdId);S.rolling=false;stopTimer();closeOverlay();document.querySelectorAll('.toast').forEach(t=>t.remove());tm.total=0;S.rv=0;route=r||'home';
   try{if(location.hash.slice(1)!==route)history.replaceState(null,'','#'+route)}catch(e){}render();window.scrollTo(0,0)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';if(h!==route)go(h)});
 
@@ -1058,8 +1066,9 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'draw':doDraw();return;
   case'dreset':S.draw.drawn=[];S.drawRes=null;store.set('draw',S.draw);break;
   case'photo':togglePanel(false);photoMode();return;
-  case'partyq':nextParty();break;
-  case'preset':S.party={cur:-1,nodup:S.party.nodup,seen:[],n:0};break;
+  case'partyq':nextParty();if(S.party.auto)S.party.left=PARTY_SEC;break;
+  case'partyauto':partyAuto(!S.party.auto);break;
+  case'preset':clearInterval(partyId);S.party={cur:-1,nodup:S.party.nodup,seen:[],n:0};break;
   default:return}
   render()}
 document.addEventListener('click',e=>{if(ovEl&&ovEl.contains(e.target))return;const g=e.target.closest('[data-go]');if(g){if(panelOpen)togglePanel(false);go(g.dataset.go);return}const b=e.target.closest('[data-act]');if(b&&!b.disabled)act(b.dataset.act,b)});
