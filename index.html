@@ -46,6 +46,10 @@ body.party .lights{display:block;animation:glow 8s ease-in-out infinite}
 .crumb{display:flex;align-items:baseline;gap:12px;margin-right:auto;flex-wrap:wrap}
 .crumb span{color:var(--gold);font-weight:700;font-size:clamp(13px,1vw,16px);letter-spacing:.06em}
 .crumb b{font-size:clamp(20px,1.7vw,30px);font-weight:800;letter-spacing:-.01em}
+.stepnav{display:flex;gap:8px}
+.stepnav .nx{color:var(--ivory);border-color:rgba(216,185,120,.55);background:rgba(216,185,120,.1)}
+.stepnav .nx small{color:var(--gold);font-weight:700;margin-right:4px}
+.stepnav .back:hover{border-color:var(--gold)}
 .bar-r{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:600}
 .stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vh,28px);padding:clamp(8px,1.6vh,24px) clamp(16px,3vw,64px);text-align:center;overflow:auto}
 .stage.top{justify-content:flex-start}
@@ -787,9 +791,12 @@ function timeUp(){buzzer();overlay(`<div><div class="end">땡! 시간 종료</di
 const nowId=()=>nowManual;
 function frame(title,eyebrow,body,o={}){
   document.body.classList.add('in-view');
-  return `<div class="view ${o.cls||''}"><header class="bar"><button class="back" data-go="home">← 일정</button><div class="crumb">${eyebrow?`<span>${eyebrow}</span>`:''}<b>${title}</b></div><div class="bar-r">${o.right||''}</div><button class="back mcb" data-act="panel" title="MC 운영 패널 (P)">MC</button></header>
+  return `<div class="view ${o.cls||''}"><header class="bar"><button class="back" data-go="home">← 일정</button><div class="crumb">${eyebrow?`<span>${eyebrow}</span>`:''}<b>${title}</b></div><div class="bar-r">${o.right||''}</div>${stepNav()}<button class="back mcb" data-act="panel" title="MC 운영 패널 (P)">MC</button></header>
   <main class="stage ${o.top?'top':''}">${body}</main>${o.dock?`<nav class="dock">${o.dock}</nav>`:'<div></div>'}<div></div></div>`}
 const howto=(steps,ex,tip)=>`<div class="card"><h3>진행 방법</h3><ol class="flow">${steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>${ex?`<div class="ex"><i>예시</i><span>${ex}</span></div>`:''}${tip?`<p class="lead" style="margin-top:14px;font-size:clamp(14px,1.05vw,17px)">${tip}</p>`:''}</div>`;
+const stepName=s=>s.g?`게임 ${s.g}`:s.t;
+function stepNav(){const l=sched();const i=l.findIndex(s=>s.id===route);if(i<0)return'';const p=l[i-1],n=l[i+1];
+  return `<div class="stepnav">${p?`<button class="back" data-act="step" data-v="${p.id}" title="이전 순서 (PageUp)">‹ 이전</button>`:''}${n?`<button class="back nx" data-act="step" data-v="${n.id}" title="다음 순서 (PageDown)"><small>다음</small> ${esc(stepName(n))} ›</button>`:''}</div>`}
 const gameNo=id=>{const s=SCHEDULE.find(x=>x.id===id);return s&&s.g?`GAME ${s.g}`:''};
 
 /* ================= 홈 ================= */
@@ -1014,6 +1021,7 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'snow':mood.snow=+v;store.set('mood',mood);applyMood();break;
   case'partymode':mood.party=!mood.party;store.set('mood',mood);applyMood();break;
   case'pin':nowManual=nowManual===v?'':v;store.set('now',nowManual);break;
+  case'step':nowManual=v;store.set('now',v);go(v);return;
   case'nextnow':{const l=sched();const i=l.findIndex(s=>s.id===nowManual);nowManual=l[Math.min(l.length-1,i+1)].id;store.set('now',nowManual);toast(`지금 진행 중: ${l.find(s=>s.id===nowManual).t}`);break}
   case'mv':{const l=sched().map(s=>s.id);const i=l.indexOf(v),j=i+ +el.dataset.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];order=l;store.set('order',order);break}
   case'resetorder':order=null;store.set('order',null);toast('순서를 기본값으로 되돌렸어요');break;
@@ -1081,6 +1089,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||$
   if(k==='p'||k==='P'){togglePanel();return}
   if(k==='m'||k==='M'){act('mute',{});return}
   if(k==='u'||k==='U'){undo();return}
+  if(k==='PageDown'||k==='PageUp'){const b=document.querySelectorAll('#app .stepnav [data-act=step]');const t=k==='PageUp'?[...b].find(x=>!x.classList.contains('nx')):[...b].find(x=>x.classList.contains('nx'));if(t)t.click();e.preventDefault();return}
   const map={game1:['g1prev','g1next'],game2:['g2prev','g2next'],game3:['g3prev','g3next']}[route];
   if(map&&(k==='ArrowLeft'||k==='ArrowRight')){const b=document.querySelector(`#app [data-act=${map[k==='ArrowLeft'?0:1]}]`);if(b&&!b.disabled)b.click();e.preventDefault();return}
   if(k===' '){const b=document.querySelector('#app [data-act=rvnext],#app [data-act=draw]:not([disabled]),#app [data-act=g2open],#app [data-act=rev],#app [data-act=partyq],#app .dock [data-act=g3start]');if(b){b.click();e.preventDefault()}return}
