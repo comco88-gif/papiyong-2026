@@ -267,6 +267,13 @@ kbd{font:700 12px var(--font);color:var(--ivory);background:var(--glass2);border
 .board span,.board img{position:absolute;inset:0;display:grid;place-items:center;font-size:min(42vh,52vw);line-height:1;mix-blend-mode:multiply}
 .board img{width:100%;height:100%;object-fit:contain;padding:6%}
 .board.gray span,.board.gray img{filter:grayscale(1) contrast(1.15)}
+.g2col{display:grid;gap:clamp(10px,1.6vh,18px);justify-items:center}
+.board.sm{width:min(50vh,64vw)}
+.g2chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.g2c{min-width:clamp(64px,6vw,96px);height:clamp(46px,6vh,60px);padding:0 16px;border-radius:14px;border:1px dashed rgba(216,185,120,.6);color:var(--gold);font-size:clamp(20px,2vw,28px);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:rgba(216,185,120,.06);transition:.2s}
+.g2c:hover{background:rgba(216,185,120,.16)}
+.g2c.hit{border-style:solid;background:var(--ivory);color:var(--forest);animation:card .5s cubic-bezier(.2,1.3,.3,1)}
+.g2c .emo{font-size:1.1em}.g2c img{height:1.4em;width:1.4em;object-fit:contain}
 .board.open{animation:unwrap .8s cubic-bezier(.2,1.1,.3,1)}
 @keyframes unwrap{0%{transform:scale(.85) rotate(-3deg);opacity:0}}
 .wrapgift{position:relative;width:min(58vh,72vw);aspect-ratio:1;border-radius:32px;display:grid;place-items:center;background:linear-gradient(135deg,#7E2F2A,var(--red) 50%,#7E2F2A);box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
@@ -613,11 +620,11 @@ var M3D=window.M3D=(()=>{
 const SCHEDULE=[
  {id:'entry',t:'입장·접수',d:'명찰 받기, 명함 교환, 자유롭게 앉기'},
  {id:'dinner',t:'식사 & 친해지기',d:'시작 인사 후 식사, 테이블별 자기소개'},
+ {id:'party',t:'네트워킹 파티',d:'자유 네트워킹 · 2분마다 바뀌는 질문 카드'},
  {id:'about',t:'파피용 소개',d:'10년 넘게 이어온 우리 모임 이야기와 가입 방법'},
  {id:'teams',t:'팀 정하기 & 상품 안내',d:'팀 이름 정하기, 오늘의 상품 규칙'},
  {id:'game1',t:'명대사 영화 퀴즈',d:'',g:1},
  {id:'game2',t:'겹친 그림 맞추기',d:'',g:2},
- {id:'party',t:'네트워킹 파티',d:'자유 네트워킹 · 2분마다 바뀌는 질문 카드'},
  {id:'game3',t:'초성 & 줄임말 퀴즈',d:'',g:3},
  {id:'game4',t:'줄줄이 말해요',d:'',g:4},
  {id:'award',t:'시상·찬조 상품 추첨·단체사진',d:'순위 공개, 상위 상품 고르기, 찬조 상품 추첨'},
@@ -909,7 +916,7 @@ function game1(){
 /* ================= 게임 2 ================= */
 function game2(){
   const g=S.g2;
-  if(g.mode==='grid'&&!g.custom)return frame('겹친 그림 맞추기','GAME 2',`<div class="gwrap">${howto(['라운드를 고르면 선물 포장에 덮인 문제가 나와요.','"공개하고 1분 시작"을 누르면 그림이 열리고 타이머가 돌아가요.','팀원끼리 상의해 겹쳐진 대상을 모두 종이에 적어요. 하나 맞힐 때마다 1점!'],'<span class="mini emo"><i style="transform:translate(-8%,-4%)">🐧</i><i style="transform:translate(8%,6%) rotate(10deg)">🍦</i></span> → 정답 <b>펭귄</b>, <b>아이스크림</b> (2개 모두 적으면 2점)','어려우면 흑백 모드로, 준비한 사진이 있으면 "내 사진으로 만들기"를 써 보세요.')}
+  if(g.mode==='grid'&&!g.custom)return frame('겹친 그림 맞추기','GAME 2',`<div class="gwrap">${howto(['라운드를 고르면 선물 포장에 덮인 문제가 나와요. 그림이 열리면 1분 타이머가 돌아가요.','보이는 게 있으면 <b>손을 번쩍!</b> MC가 가장 먼저 든 사람을 지목해요.','하나 맞힐 때마다 그 팀 1점! 틀리면 다음으로 손 든 사람에게 기회가 넘어가요.'],'<span class="mini emo"><i style="transform:translate(-8%,-4%)">🐧</i><i style="transform:translate(8%,6%) rotate(10deg)">🍦</i></span> → A팀 손 들고 "<b>펭귄</b>!" 1점, B팀 손 들고 "<b>아이스크림</b>!" 1점','맞힌 것은 그림 아래 <b>?</b> 카드를 눌러 하나씩 공개해요. 어려우면 흑백 모드를 써 보세요.')}
    <div><div class="ghead"><b>라운드 선택</b><span class="counter">출제 ${used.g2.length} / ${OVERLAPS.length}</span></div>
    <div class="qgrid" style="grid-template-columns:repeat(auto-fill,minmax(clamp(150px,11vw,200px),1fr))">${OVERLAPS.map((r,k)=>`<button class="qt wide ${used.g2.includes(k)?'done':''}" data-act="g2q" data-v="${k}">${k+1}라운드<small>${esc(r.t)} · ${r.i.length}개</small></button>`).join('')}</div>
    <label class="btn" style="margin-top:14px;cursor:pointer">내 사진으로 만들기 (2~4장)<input type="file" accept="image/*" multiple id="g2file" hidden></label></div></div>`,{top:true,score:true});
@@ -917,7 +924,8 @@ function game2(){
   const layer=r.i.map(([e],k)=>isImg?`<img src="${e}" alt="" style="transform:${OV_POS[k%4]};opacity:${(1/r.i.length+.12).toFixed(2)}">`:`<span class="emo" style="transform:${OV_POS[k%4]};opacity:${op}">${e}</span>`).join('');
   let main;
   if(g.st==='cover')main=`<div class="g2"><div class="wrapgift"><b>${r.i.length}개가 겹쳐 있어요</b></div>${timerHTML(60)}</div>`;
-  else if(g.st==='open')main=`<div class="g2"><div class="board open ${g.gray?'gray':''}">${layer}</div>${timerHTML(60)}</div>`;
+  else if(g.st==='open'){const got=g.got||[];main=`<div class="g2"><div class="g2col"><div class="board open sm ${g.gray?'gray':''}">${layer}</div>
+   <div class="g2chips">${r.i.map(([e,n],k)=>got.includes(k)?`<button class="g2c hit" data-act="g2got" data-v="${k}">${isImg?`<img src="${e}" alt="">`:`<span class="emo">${e}</span>`}${esc(n)}</button>`:`<button class="g2c" data-act="g2got" data-v="${k}" title="맞히면 눌러서 공개">?</button>`).join('')}</div></div>${timerHTML(60)}</div>`}
   else main=`<div class="spread">${r.i.map(([e,n],k)=>`<div style="animation-delay:${k*.15}s">${isImg?`<img src="${e}" alt="${esc(n)}">`:`<span class="e emo">${e}</span>`}<b>${esc(n)}</b></div>`).join('')}</div>`;
   return frame('겹친 그림 맞추기','GAME 2',`<div><span class="chip">${esc(r.t)}</span></div>${main}`,{right:g.custom?'직접 만든 문제':`<span class="num">${g.i+1}라운드 / ${OVERLAPS.length}</span>`,score:true,
    dock:`<button class="btn" data-act="g2grid">라운드 목록</button>${g.custom?'':`<button class="btn" data-act="g2prev" ${g.i===0?'disabled':''}>← 이전</button>`}
@@ -992,7 +1000,7 @@ let route='home';
 function render(){const r=route;if(window.M3D)M3D.stop();$('#app').innerHTML=(VIEWS[r]||(SCHEDULE.some(s=>s.id===r)?()=>info(r):home))();if(panelOpen)renderPanel();bindInputs();const o=document.querySelector('.obj3d');if(o&&window.M3D)M3D.mount(o,o.dataset.m)}
 function bindInputs(){
   const f=$('#g2file');if(f)f.addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4);if(fs.length<2){toast('사진을 2~4장 골라 주세요');return}
-    Promise.all(fs.map(x=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(x)}))).then(srcs=>{S.g2.custom=srcs;S.g2.mode='q';S.g2.st='cover';tm.total=0;render()})});
+    Promise.all(fs.map(x=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(x)}))).then(srcs=>{S.g2.custom=srcs;S.g2.mode='q';S.g2.st='cover';S.g2.got=[];tm.total=0;render()})});
   const norm=x=>String(x).replace(/\.[a-z0-9]+$/i,'').replace(/[^0-9a-zA-Z가-힣]/g,'').toLowerCase();
   const matchFile=fl=>{const nm=norm(fl.name);const q=nm.match(/^q?0*(\d{1,2})(?!\d)/);let m=MOVIES.slice().sort((a,b)=>norm(b.a).length-norm(a.a).length).find(x=>nm.includes(norm(x.a)));if(!m&&q)m=MOVIES.find(x=>x.n===+q[1]);return m};
   const addFiles=fs=>{let ok=0,miss=[];Promise.all([...fs].map(fl=>{const m=matchFile(fl);if(!m){miss.push(fl.name);return}return shrink(fl).then(d=>{imgs[m.n]=d;idbPut(m.n,d);ok++}).catch(()=>miss.push(fl.name))})).then(()=>{render();toast(`${ok}장 넣었어요`+(miss.length?` · 못 찾은 파일 ${miss.length}개`:''))})};
@@ -1044,11 +1052,12 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'g1prev':g1.i--;g1.rev=false;g1.hint=false;markUsed('g1',g1.i+1);break;
   case'g1next':g1.i++;g1.rev=false;g1.hint=false;markUsed('g1',g1.i+1);break;
   case'pdel':delete imgs[+v];idbDel(+v);break;
-  case'g2q':g2.mode='q';g2.i=+v;g2.st='cover';g2.custom=null;tm.total=0;stopTimer();break;
+  case'g2q':g2.mode='q';g2.i=+v;g2.st='cover';g2.got=[];g2.custom=null;tm.total=0;stopTimer();break;
+  case'g2got':{const k=+v;g2.got=g2.got||[];const tot=g2.custom?g2.custom.length:OVERLAPS[g2.i].i.length;if(g2.got.includes(k))g2.got=g2.got.filter(x=>x!==k);else{g2.got.push(k);ding();if(g2.got.length===tot){stopTimer();confetti(60)}}break}
   case'g2grid':g2.mode='grid';g2.custom=null;stopTimer();break;
   case'g2open':g2.st='open';if(!g2.custom)markUsed('g2',g2.i);render();ding();setTimeout(runTimer,400);return;
-  case'g2prev':g2.i--;g2.st='cover';tm.total=0;stopTimer();break;
-  case'g2next':g2.i++;g2.st='cover';tm.total=0;stopTimer();break;
+  case'g2prev':g2.i--;g2.st='cover';g2.got=[];tm.total=0;stopTimer();break;
+  case'g2next':g2.i++;g2.st='cover';g2.got=[];tm.total=0;stopTimer();break;
   case'gray':g2.gray=!g2.gray;{const o=$('.board');if(o){o.classList.toggle('gray',g2.gray);el.textContent=g2.gray?'컬러로 보기':'흑백 모드';return}}break;
   case'g3start':stopTimer();tm.total=0;g3.mode='q';g3.c=+v;g3.i=0;g3.rev=false;g3.buzz=-1;g3.out=[];beep(880,.12);break;
   case'g3intro':g3.mode='intro';g3.buzz=-1;tm.total=0;break;
