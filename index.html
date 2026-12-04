@@ -170,6 +170,28 @@ kbd{font:700 12px var(--font);color:var(--ivory);background:var(--glass2);border
 .pbar{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
 .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width 1s linear}
 #pleft{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.thx{justify-items:center}
+.thcard{width:min(1300px,100%);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,56px);align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3.4vw,56px);animation:card .6s cubic-bezier(.2,1.2,.3,1)}
+.thlogo{aspect-ratio:4/3;max-height:46vh;width:100%;border-radius:22px;background:var(--ivory);display:grid;place-items:center;padding:clamp(18px,3vw,48px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.thlogo img{max-width:100%;max-height:100%;object-fit:contain}
+.thlogo .wm{color:var(--forest);font-weight:900;font-size:clamp(30px,4.4vw,82px);letter-spacing:.02em;text-align:center;line-height:1.05;word-break:keep-all}
+.thtext{display:grid;gap:clamp(10px,1.6vh,18px)}
+.thtext .h-display{font-size:clamp(40px,5vw,96px);color:var(--ivory)}
+.thwhat{margin:0;font-size:clamp(20px,2vw,34px);font-weight:700;color:var(--gold2)}
+.ppl{position:relative;background:rgba(216,185,120,.1);border:1px dashed rgba(216,185,120,.55);border-radius:18px;padding:clamp(14px,1.8vw,26px) clamp(16px,2vw,28px) clamp(14px,1.8vw,26px) clamp(70px,6vw,96px)}
+.ppl p{margin:0;font-size:clamp(17px,1.5vw,26px);line-height:1.5;color:var(--ivory)}.ppl b{color:var(--gold)}
+.pplb{position:absolute;left:clamp(14px,1.4vw,22px);top:50%;transform:translateY(-50%) rotate(-8deg);background:var(--red);color:#fff;font-weight:900;font-size:clamp(13px,1vw,17px);padding:6px 10px;border-radius:8px;letter-spacing:.08em}
+.thdots{display:flex;gap:10px;justify-content:center}.thdots i{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.18)}.thdots i.on{background:var(--gold);width:28px}
+.thall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);width:min(1300px,100%)}
+.thmini{background:var(--ivory);color:var(--forest);border-radius:20px;padding:clamp(16px,2vw,28px);display:grid;gap:10px;justify-items:center;text-align:center;animation:card .6s cubic-bezier(.2,1.2,.3,1) backwards}
+.thmini:nth-child(2){animation-delay:.1s}.thmini:nth-child(3){animation-delay:.2s}.thmini:nth-child(4){animation-delay:.3s}
+.thmini img{height:clamp(50px,9vh,100px);max-width:100%;object-fit:contain}.thmini b{font-size:clamp(22px,2vw,36px);font-weight:900;min-height:clamp(50px,9vh,100px);display:grid;place-items:center;word-break:keep-all}
+.thmini span{font-size:clamp(14px,1.1vw,18px);color:#4A5450;font-weight:600}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+.cw{display:grid;gap:clamp(8px,1.2vh,14px)}.cwc{margin:0;color:var(--gold);font-weight:700;font-size:clamp(14px,1.15vw,19px);word-break:keep-all}
+.cwm{display:flex;flex-wrap:wrap;gap:10px 18px}.cwn{font-size:clamp(24px,2.3vw,40px);font-weight:800;color:var(--ivory);display:inline-flex;align-items:center;gap:8px}
+.cwn em{font-style:normal;font-size:clamp(12px,.9vw,15px);font-weight:700;color:var(--forest);background:var(--gold2);border-radius:99px;padding:4px 10px}
+.crewnote{margin:0;text-align:center;font-size:clamp(18px,1.6vw,28px);color:var(--muted)}.crewnote b{color:var(--ivory)}
 .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:clamp(16px,2.4vh,28px)}
 .meta span{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);font-weight:600;font-size:clamp(14px,1.05vw,17px)}
 .meta span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
@@ -621,6 +643,8 @@ const SCHEDULE=[
  {id:'entry',t:'입장·접수',d:'명찰 받기, 명함 교환, 자유롭게 앉기'},
  {id:'dinner',t:'식사 & 친해지기',d:'시작 인사 후 식사, 테이블별 자기소개'},
  {id:'party',t:'네트워킹 파티',d:'자유 네트워킹 · 2분마다 바뀌는 질문 카드'},
+ {id:'thanks',t:'고마운 분들',d:'오늘을 함께 만들어 준 든든한 친구들'},
+ {id:'crew',t:'운영진 소개',d:'파피용을 꾸려 가는 사람들'},
  {id:'about',t:'파피용 소개',d:'10년 넘게 이어온 우리 모임 이야기와 가입 방법'},
  {id:'teams',t:'팀 정하기 & 상품 안내',d:'팀 이름 정하기, 오늘의 상품 규칙'},
  {id:'game1',t:'명대사 영화 퀴즈',d:'',g:1},
@@ -740,7 +764,7 @@ function idbAll(){return new Promise(res=>{if(!idb)return res();try{const rq=idb
 function idbPut(k,v){try{idb.transaction('g1','readwrite').objectStore('g1').put(v,k)}catch(e){}}
 function idbDel(k){try{idb.transaction('g1','readwrite').objectStore('g1').delete(k)}catch(e){}}
 function shrink(file){return new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.86))};im.onerror=rej;im.src=rd.result};rd.onerror=rej;rd.readAsDataURL(file)})}
-openIDB().then(idbAll).then(()=>{if(route==='game1')render()});
+openIDB().then(idbAll).then(()=>{if(route==='game1'||route==='thanks')render()});
 
 
 /* ================= 사운드 ================= */
@@ -824,6 +848,28 @@ function home(){
 }
 
 /* ================= 일반 순서 ================= */
+const PARTNERS=[
+ {id:'fastfive',n:'패스트파이브',en:'FASTFIVE',tag:'공유오피스',short:'오늘의 공간',what:'오늘 이 멋진 공간을 내어 주셨어요',ppl:'회의실 잡느라 메신저 돌리던 날은 이제 그만. 일할 공간이 필요할 땐? <b>패스트파이브!</b>',hint:'지금 우리가 앉아 있는 바로 이곳, 삼성4호점'},
+ {id:'ringle',n:'링글',en:'Ringle',tag:'1:1 영어 회화 테크기업',short:'참가자 선물',what:'참가자분들께 선물을 보내 주셨어요',ppl:'"그럼 자기소개를 영어로 해 볼까요?" 이 말에 심장이 덜컥했다면? <b>1:1 영어 회화는 링글!</b>',hint:'면접관도, 지원자도 영어 앞에서는 모두 평등하니까요'},
+ {id:'nonfiction',n:'논픽션',en:'NONFICTION',tag:'향 · 라이프스타일 브랜드',short:'오늘의 상품',what:'오늘의 상품을 보내 주셨어요',ppl:'"오늘 그분 향기 뭐예요?" 소리 듣고 싶은 날엔? <b>논픽션!</b>',hint:'연말 모임 향기 담당'},
+ {id:'lavoir',n:'원앤코 라브아',en:'LAVOIR',tag:'향기 나는 홈케어 브랜드',short:'오늘의 상품',what:'오늘의 상품을 보내 주셨어요',ppl:'빨래에서도 향수 냄새가 난다면? 섬유유연제부터 홈 프래그런스까지, <b>라브아!</b>',hint:'퇴근 후 집에서도 좋은 향기 담당'}];
+const CREW=[
+ {c:'라쿠텐심포니코리아',m:[['장수노아','모임장'],['이소영','중심'],['이범수','']]},
+ {c:'롯데베르살리스엘라스토머스',m:[['박준영','']]},
+ {c:'CG인바이츠',m:[['고민주','']]},
+ {c:'네모파트너스',m:[['정은솔','']]},
+ {c:'어바웃펫',m:[['강나래','']]},
+ {c:'메가스터디교육',m:[['인혁준','']]}];
+function thanks(){const i=S.th||0,n=PARTNERS.length;const dots=`<div class="thdots">${Array.from({length:n+1},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
+  if(i>=n)return `<div class="info thx"><div class="info-h" style="text-align:center"><p class="eyebrow">WITH THANKS</p><h2 class="h-display">든든한 친구들 덕분에<br>오늘이 더 따뜻해졌어요</h2><p class="lead">감사의 마음을 담아 큰 박수 한 번 부탁드려요!</p></div>
+   <div class="thall">${PARTNERS.map(p=>`<div class="thmini">${imgs['logo-'+p.id]?`<img src="${imgs['logo-'+p.id]}" alt="${esc(p.n)}">`:`<b>${esc(p.n)}</b>`}<span>${esc(p.short)}</span></div>`).join('')}</div>${dots}</div>`;
+  const p=PARTNERS[i];const logo=imgs['logo-'+p.id];
+  return `<div class="info thx"><div class="thcard"><div class="thlogo">${logo?`<img src="${logo}" alt="${esc(p.n)}">`:`<span class="wm">${esc(p.en)}</span>`}</div>
+   <div class="thtext"><p class="eyebrow">든든한 친구 ${i+1} / ${n} · ${esc(p.tag)}</p><h2 class="h-display">${esc(p.n)}</h2><p class="thwhat">${esc(p.what)}</p>
+   <div class="ppl"><span class="pplb">PPL</span><p>${p.ppl}</p></div><p class="lead">${esc(p.hint)}</p></div></div>${dots}</div>`}
+function crew(){return `<div class="info"><div class="info-h"><p class="eyebrow">MEET THE CREW</p><h2 class="h-display">파피용을 꾸려 가는 운영진이에요</h2></div>
+  <div class="crew">${CREW.map(g=>`<div class="card cw"><p class="cwc">${esc(g.c)}</p><div class="cwm">${g.m.map(([nm,r])=>`<span class="cwn">${esc(nm)}${r?`<em>${esc(r)}</em>`:''}</span>`).join('')}</div></div>`).join('')}</div>
+  <p class="crewnote">인사·채용 고민이든 모임 이야기든, <b>궁금한 점은 언제든 운영진에게 편하게 물어보세요!</b></p></div>`}
 function info(id){
   const s=SCHEDULE.find(x=>x.id===id);let body='',o={};
   if(id==='entry')body=`<div class="info"><div class="info-h"><p class="eyebrow">WELCOME</p><h2 class="h-display">오신 걸 환영해요!</h2><p class="lead venue">패스트파이브 삼성4호점 · 서울 강남구 영동대로106길 11, 현성빌딩</p></div>
@@ -844,6 +890,8 @@ function info(id){
    <div class="card prize"><span class="no">찬조 상품</span><h3>추첨 또는 게임 MVP</h3><p class="lead">행사가 끝날 때 추첨하거나, 게임에서 가장 빛난 MVP에게 드려요.</p></div></div></div>`;o.score=true}
   if(id==='award'){body=award();o.dock=awardDock()}
   if(id==='party'){body=party();o.dock=`<button class="btn lg ${S.party.auto?'':'pri'}" data-act="partyauto">${S.party.auto?'자동 넘기기 멈춤':'자동 넘기기 시작 (2분)'}</button><button class="btn lg ${S.party.auto?'pri':''}" data-act="partyq">다음 질문 <span class="k">Space</span></button><label class="chk"><input type="checkbox" id="pnodup" ${S.party.nodup?'checked':''}>이미 나온 질문 빼기</label>${S.party.nodup?`<span class="counter">남은 질문 ${PARTY_Q.length-S.party.seen.length}개</span>`:''}<button class="btn sm" data-act="preset">처음부터</button>`;o.score=false}
+  if(id==='thanks'){body=thanks();const i=S.th||0,n=PARTNERS.length,p=PARTNERS[i];o.dock=`<button class="btn lg" data-act="thprev" ${i===0?'disabled':''}>← 이전</button><button class="btn lg pri" data-act="thnext" ${i>=n?'disabled':''}>${i===n-1?'모두에게 박수':'다음 친구'} <span class="k">Space</span></button>${p?`<label class="btn">${imgs['logo-'+p.id]?'로고 바꾸기':'로고 넣기'}<input type="file" accept="image/*" class="logoin" data-id="${p.id}" hidden></label>${imgs['logo-'+p.id]?`<button class="btn" data-act="logodel" data-v="${p.id}">로고 빼기</button>`:''}`:''}`}
+  if(id==='crew')body=crew();
   if(id==='end')body=`<div class="closing">${icon('holly','hl')}<p class="eyebrow">THANK YOU</p><h2 class="h-display">올해도 정말<br>고생 많으셨습니다</h2><p class="lead">2027년에도 파피용에서 만나요. 자리를 정리하고 남은 짐은 함께 챙겨 주세요.</p><button class="btn lg pri" data-act="photo">단체사진 화면 띄우기</button></div>`;
   return frame(esc(s.t),'',body,o);
 }
@@ -999,6 +1047,7 @@ const VIEWS={home,game1,game2,game3,game4};
 let route='home';
 function render(){const r=route;if(window.M3D)M3D.stop();$('#app').innerHTML=(VIEWS[r]||(SCHEDULE.some(s=>s.id===r)?()=>info(r):home))();if(panelOpen)renderPanel();bindInputs();const o=document.querySelector('.obj3d');if(o&&window.M3D)M3D.mount(o,o.dataset.m)}
 function bindInputs(){
+  document.querySelectorAll('.logoin').forEach(inp=>inp.addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;const k='logo-'+inp.dataset.id;const rd=new FileReader();rd.onload=()=>{imgs[k]=rd.result;idbPut(k,rd.result);render();toast('로고를 넣었어요')};rd.readAsDataURL(fl)}));
   const f=$('#g2file');if(f)f.addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4);if(fs.length<2){toast('사진을 2~4장 골라 주세요');return}
     Promise.all(fs.map(x=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(x)}))).then(srcs=>{S.g2.custom=srcs;S.g2.mode='q';S.g2.st='cover';S.g2.got=[];tm.total=0;render()})});
   const norm=x=>String(x).replace(/\.[a-z0-9]+$/i,'').replace(/[^0-9a-zA-Z가-힣]/g,'').toLowerCase();
@@ -1029,6 +1078,9 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'snow':mood.snow=+v;store.set('mood',mood);applyMood();break;
   case'partymode':mood.party=!mood.party;store.set('mood',mood);applyMood();break;
   case'pin':nowManual=nowManual===v?'':v;store.set('now',nowManual);break;
+  case'thprev':S.th=Math.max(0,(S.th||0)-1);break;
+  case'thnext':S.th=Math.min(PARTNERS.length,(S.th||0)+1);if(S.th===PARTNERS.length)confetti(80);else ding();break;
+  case'logodel':delete imgs['logo-'+v];idbDel('logo-'+v);break;
   case'step':nowManual=v;store.set('now',v);go(v);return;
   case'nextnow':{const l=sched();const i=l.findIndex(s=>s.id===nowManual);nowManual=l[Math.min(l.length-1,i+1)].id;store.set('now',nowManual);toast(`지금 진행 중: ${l.find(s=>s.id===nowManual).t}`);break}
   case'mv':{const l=sched().map(s=>s.id);const i=l.indexOf(v),j=i+ +el.dataset.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];order=l;store.set('order',order);break}
@@ -1099,9 +1151,9 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||$
   if(k==='m'||k==='M'){act('mute',{});return}
   if(k==='u'||k==='U'){undo();return}
   if(k==='PageDown'||k==='PageUp'){const b=document.querySelectorAll('#app .stepnav [data-act=step]');const t=k==='PageUp'?[...b].find(x=>!x.classList.contains('nx')):[...b].find(x=>x.classList.contains('nx'));if(t)t.click();e.preventDefault();return}
-  const map={game1:['g1prev','g1next'],game2:['g2prev','g2next'],game3:['g3prev','g3next']}[route];
+  const map={thanks:['thprev','thnext'],game1:['g1prev','g1next'],game2:['g2prev','g2next'],game3:['g3prev','g3next']}[route];
   if(map&&(k==='ArrowLeft'||k==='ArrowRight')){const b=document.querySelector(`#app [data-act=${map[k==='ArrowLeft'?0:1]}]`);if(b&&!b.disabled)b.click();e.preventDefault();return}
-  if(k===' '){const b=document.querySelector('#app [data-act=rvnext],#app [data-act=draw]:not([disabled]),#app [data-act=g2open],#app [data-act=rev],#app [data-act=partyq],#app .dock [data-act=g3start]');if(b){b.click();e.preventDefault()}return}
+  if(k===' '){const b=document.querySelector('#app [data-act=rvnext],#app [data-act=draw]:not([disabled]),#app [data-act=g2open],#app [data-act=rev],#app [data-act=partyq],#app [data-act=thnext]:not([disabled]),#app .dock [data-act=g3start]');if(b){b.click();e.preventDefault()}return}
   if((k==='t'||k==='T')&&$('#tnum'))toggleTimer(route==='game4')});
 
 applyMood();
