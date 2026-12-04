@@ -968,7 +968,7 @@ function game1(){
 /* ================= 게임 2 ================= */
 function game2(){
   const g=S.g2;
-  if(g.mode==='grid'&&!g.custom)return frame('겹친 그림 맞추기','GAME 2',`<div class="gwrap">${howto(['라운드를 고르면 선물 포장에 덮인 문제가 나와요. 그림이 열리면 1분 타이머가 돌아가요.','보이는 게 있으면 <b>손을 번쩍!</b> MC가 가장 먼저 든 사람을 지목해요.','하나 맞힐 때마다 그 팀 1점! 틀리면 다음으로 손 든 사람에게 기회가 넘어가요.'],'<span class="mini emo"><i style="transform:translate(-8%,-4%)">🐧</i><i style="transform:translate(8%,6%) rotate(10deg)">🍦</i></span> → A팀 손 들고 "<b>펭귄</b>!" 1점, B팀 손 들고 "<b>아이스크림</b>!" 1점','맞힌 것은 그림 아래 <b>?</b> 카드를 눌러 하나씩 공개해요. 어려우면 흑백 모드를 써 보세요.')}
+  if(g.mode==='grid'&&!g.custom)return frame('겹친 그림 맞추기','GAME 2',`<div class="gwrap">${howto(['라운드를 고르면 선물 포장에 덮인 문제가 나와요. 그림이 열리면 1분 타이머가 돌아가요.','다 찾았다 싶으면 <b>손을 번쩍!</b> MC가 가장 먼저 든 사람을 지목해요.','겹친 그림을 <b>전부 다</b> 맞혀야 그 팀 1점! 하나라도 틀리거나 빠지면 다음으로 손 든 사람에게 기회가 넘어가요.'],'<span class="mini emo"><i style="transform:translate(-8%,-4%)">🐧</i><i style="transform:translate(8%,6%) rotate(10deg)">🍦</i></span> → "<b>펭귄</b>, <b>아이스크림</b>!" 둘 다 맞혀야 1점 ("펭귄!"만 말하면 0점)','말한 답 중 맞은 것은 그림 아래 <b>?</b> 카드를 눌러 공개해요. 어려우면 흑백 모드를 써 보세요.')}
    <div><div class="ghead"><b>라운드 선택</b><span class="counter">출제 ${used.g2.length} / ${OVERLAPS.length}</span></div>
    <div class="qgrid" style="grid-template-columns:repeat(auto-fill,minmax(clamp(150px,11vw,200px),1fr))">${OVERLAPS.map((r,k)=>`<button class="qt wide ${used.g2.includes(k)?'done':''}" data-act="g2q" data-v="${k}">${k+1}라운드<small>${esc(r.t)} · ${r.i.length}개</small></button>`).join('')}</div>
    <label class="btn" style="margin-top:14px;cursor:pointer">내 사진으로 만들기 (2~4장)<input type="file" accept="image/*" multiple id="g2file" hidden></label></div></div>`,{top:true,score:true});
