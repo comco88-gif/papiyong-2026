@@ -99,6 +99,9 @@ body.party .lights{display:block;animation:glow 8s ease-in-out infinite}
 
 /* MC 패널 */
 .fab{position:fixed;right:18px;bottom:18px;z-index:55;height:44px;padding:0 16px;border-radius:999px;background:rgba(11,28,24,.7);border:1px solid var(--line);color:var(--muted);font-weight:800;font-size:13px;letter-spacing:.06em;backdrop-filter:blur(8px);opacity:.45;transition:opacity .2s}
+.fsfab{right:128px}
+.fsb{font-size:18px;padding:0 12px}
+body.isfs .fsfab{opacity:.25}
 .fab:hover,.fab:focus-visible{opacity:1;color:var(--ivory)}
 body.in-view .fab{display:none}
 .mcb{opacity:.5;font-weight:800;letter-spacing:.06em;font-size:13px}.mcb:hover{opacity:1}
@@ -465,7 +468,7 @@ dialog p{margin:0;color:var(--muted)}
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="lights" aria-hidden="true"></div>
 <div id="app"></div>
-<button class="fab" id="fab" data-act="panel" title="MC 운영 패널 (P)">MC 패널</button>
+<button class="fab fsfab" data-act="fs" title="전체 화면 (F)">전체 화면</button><button class="fab" id="fab" data-act="panel" title="MC 운영 패널 (P)">MC 패널</button>
 <div class="scrim" id="scrim" data-act="panel"></div>
 <aside class="panel" id="panel" aria-label="MC 운영 패널"></aside>
 <dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgM"></p><div class="drow"><button class="btn sm" id="dlgNo">취소</button><button class="btn sm pri" id="dlgYes">확인</button></div></dialog>
@@ -825,7 +828,7 @@ function timeUp(){buzzer();overlay(`<div><div class="end">땡! 시간 종료</di
 const nowId=()=>nowManual;
 function frame(title,eyebrow,body,o={}){
   document.body.classList.add('in-view');
-  return `<div class="view ${o.cls||''}"><header class="bar"><button class="back" data-go="home">← 일정</button><div class="crumb">${eyebrow?`<span>${eyebrow}</span>`:''}<b>${title}</b></div><div class="bar-r">${o.right||''}</div>${stepNav()}<button class="back mcb" data-act="panel" title="MC 운영 패널 (P)">MC</button></header>
+  return `<div class="view ${o.cls||''}"><header class="bar"><button class="back" data-go="home">← 일정</button><div class="crumb">${eyebrow?`<span>${eyebrow}</span>`:''}<b>${title}</b></div><div class="bar-r">${o.right||''}</div>${stepNav()}<button class="back fsb" data-act="fs" title="전체 화면 (F)" aria-label="전체 화면">⛶</button><button class="back mcb" data-act="panel" title="MC 운영 패널 (P)">MC</button></header>
   <main class="stage ${o.top?'top':''}">${body}</main>${o.dock?`<nav class="dock">${o.dock}</nav>`:'<div></div>'}<div></div></div>`}
 const howto=(steps,ex,tip)=>`<div class="card"><h3>진행 방법</h3><ol class="flow">${steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>${ex?`<div class="ex"><i>예시</i><span>${ex}</span></div>`:''}${tip?`<p class="lead" style="margin-top:14px;font-size:clamp(14px,1.05vw,17px)">${tip}</p>`:''}</div>`;
 const stepName=s=>s.g?`게임 ${s.g}`:s.t;
@@ -1050,6 +1053,9 @@ function togglePanel(v){panelOpen=v==null?!panelOpen:v;if(panelOpen)renderPanel(
 const VIEWS={home,game1,game2,game3,game4};
 let route='home';
 function render(){const r=route;if(window.M3D)M3D.stop();$('#app').innerHTML=(VIEWS[r]||(SCHEDULE.some(s=>s.id===r)?()=>info(r):home))();if(panelOpen)renderPanel();bindInputs();const o=document.querySelector('.obj3d');if(o&&window.M3D)M3D.mount(o,o.dataset.m)}
+function toggleFS(){const d=document,el=d.documentElement;const on=d.fullscreenElement||d.webkitFullscreenElement;
+  try{const p=on?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>toast('이 화면에서는 전체 화면이 막혀 있어요. 키보드 F11을 눌러 주세요'))}catch(e){toast('이 화면에서는 전체 화면이 막혀 있어요. 키보드 F11을 눌러 주세요')}}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);document.body.classList.toggle('isfs',on);document.querySelectorAll('.fsfab').forEach(b=>b.textContent=on?'전체 화면 끄기':'전체 화면')}));
 function bindInputs(){
   document.querySelectorAll('.logoin').forEach(inp=>inp.addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;const k='logo-'+inp.dataset.id;const rd=new FileReader();rd.onload=()=>{imgs[k]=rd.result;idbPut(k,rd.result);render();toast('로고를 넣었어요')};rd.readAsDataURL(fl)}));
   const f=$('#g2file');if(f)f.addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4);if(fs.length<2){toast('사진을 2~4장 골라 주세요');return}
@@ -1085,6 +1091,7 @@ function act(a,el){const v=el.dataset?el.dataset.v:undefined;const g1=S.g1,g2=S.
   case'thprev':S.th=Math.max(0,(S.th||0)-1);break;
   case'thnext':S.th=Math.min(PARTNERS.length,(S.th||0)+1);if(S.th===PARTNERS.length)confetti(80);else ding();break;
   case'logodel':delete imgs['logo-'+v];idbDel('logo-'+v);break;
+  case'fs':toggleFS();return;
   case'step':nowManual=v;store.set('now',v);go(v);return;
   case'nextnow':{const l=sched();const i=l.findIndex(s=>s.id===nowManual);nowManual=l[Math.min(l.length-1,i+1)].id;store.set('now',nowManual);toast(`지금 진행 중: ${l.find(s=>s.id===nowManual).t}`);break}
   case'mv':{const l=sched().map(s=>s.id);const i=l.indexOf(v),j=i+ +el.dataset.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];order=l;store.set('order',order);break}
@@ -1152,6 +1159,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||$
   if(k==='Escape'){if(ovEl){if(ovEl.dataset.lock!=='1')closeOverlay();return}if(panelOpen){togglePanel(false);return}go('home');return}
   if(ovEl)return;
   if(k==='p'||k==='P'){togglePanel();return}
+  if(k==='f'||k==='F'){toggleFS();return}
   if(k==='m'||k==='M'){act('mute',{});return}
   if(k==='u'||k==='U'){undo();return}
   if(k==='PageDown'||k==='PageUp'){const b=document.querySelectorAll('#app .stepnav [data-act=step]');const t=k==='PageUp'?[...b].find(x=>!x.classList.contains('nx')):[...b].find(x=>x.classList.contains('nx'));if(t)t.click();e.preventDefault();return}
